@@ -1,5 +1,8 @@
-from pathlib import Path
+import json
+import os
 import subprocess
+import sys
+from pathlib import Path
 
 from typer.testing import CliRunner
 
@@ -12,7 +15,7 @@ def test_root_version_flag():
     result = runner.invoke(app, ["--version"])
 
     assert result.exit_code == 0
-    assert result.output.strip() == "anaya 1.1.1"
+    assert result.output.strip() == "anaya 1.1.2"
 
 
 def test_console_safe_text_escapes_characters_legacy_windows_cannot_print():
@@ -22,6 +25,77 @@ def test_console_safe_text_escapes_characters_legacy_windows_cannot_print():
     assert "customer name:" in rendered
     assert "\\u0930" in rendered
     assert "\\u20b9" in rendered
+
+
+def test_scan_progress_uses_stderr_and_keeps_json_stdout_parseable():
+    runner = CliRunner()
+
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            "tests/fixtures/python/clean/security_matrix.py",
+            "--no-config",
+            "--format",
+            "json",
+            "--progress",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["total_files"] == 1
+    assert "Scan finished (1 files)" in result.stderr
+
+
+def test_scan_no_progress_suppresses_progress_display():
+    runner = CliRunner()
+
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            "tests/fixtures/python/clean/security_matrix.py",
+            "--no-config",
+            "--no-progress",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert result.stderr.strip() == ""
+
+
+def test_scan_progress_and_table_output_survive_legacy_windows_encoding(tmp_path: Path):
+    source = tmp_path / "unicode_finding.py"
+    source.write_text(
+        'api_key = "anaya_test_secret_1234567890"  # \u0930\u093e\u092e \u20b9\n',
+        encoding="utf-8",
+    )
+    environment = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "anaya.cli.main",
+            "scan",
+            str(source),
+            "--no-config",
+            "--pack",
+            "generic/secrets-detection",
+            "--progress",
+        ],
+        capture_output=True,
+        check=False,
+        cwd=Path(__file__).resolve().parents[1],
+        env=environment,
+        encoding="cp1252",
+    )
+
+    assert result.returncode == 1
+    assert "ANAYA-SEC-001" in result.stdout
+    assert "\\u0930" in result.stdout
+    assert "\\u20b9" in result.stdout
+    assert "Scan finished (1 files)" in result.stderr
 
 
 def test_scan_output_creates_parent_directory(tmp_path: Path):

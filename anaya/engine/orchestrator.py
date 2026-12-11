@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from fnmatch import fnmatch
 from pathlib import Path
 from time import perf_counter
 
-from anaya.engine.models import Rule, RulePack, ScanResult, ScanSummary, Violation, severity_at_least
+from anaya.engine.models import (
+    Rule,
+    RulePack,
+    ScanResult,
+    ScanSummary,
+    Violation,
+    severity_at_least,
+)
 from anaya.engine.rule_loader import load_rule_pack
 from anaya.engine.scanners.ast_scanner import AstScanner
 from anaya.engine.scanners.pattern import PatternScanner, detect_language, supported_source_file
 from anaya.llm.judge import LlmJudgeProtocol
-
 
 DEFAULT_IGNORES = (
     ".git/**",
@@ -24,6 +31,7 @@ DEFAULT_IGNORES = (
     "*.generated.*",
 )
 MAX_FILE_SIZE_BYTES = 1_000_000
+ScanProgressCallback = Callable[[str, int, int], None]
 
 
 class ScanOrchestrator:
@@ -67,16 +75,21 @@ class ScanOrchestrator:
         ignored_rules: tuple[str, ...] = (),
         languages: tuple[str, ...] = (),
         config_path: str | None = None,
+        progress_callback: ScanProgressCallback | None = None,
     ) -> ScanSummary:
         started = perf_counter()
+        if progress_callback is not None:
+            progress_callback("discovering", 0, 0)
         files, skipped_files = collect_files(paths, ignore, languages=languages)
+        if progress_callback is not None:
+            progress_callback("scanning", 0, len(files))
         ignored_rule_ids = set(ignored_rules)
         selected_languages = set(languages)
         active_rules = self._active_rules(ignored_rule_ids, selected_languages)
 
         results: list[ScanResult] = []
         warnings = list(self.llm_warnings)
-        for file_path in files:
+        for index, file_path in enumerate(files, start=1):
             file_started = perf_counter()
             content = file_path.read_text(encoding="utf-8", errors="replace")
             result, file_warnings = self._scan_one(
@@ -87,9 +100,11 @@ class ScanOrchestrator:
             )
             results.append(result)
             warnings.extend(file_warnings)
+            if progress_callback is not None:
+                progress_callback("scanning", index, len(files))
 
         scan_duration_ms = (perf_counter() - started) * 1000
-        return self._summarize_results(
+        summary = self._summarize_results(
             results,
             fail_on,
             warn_on,
@@ -99,6 +114,9 @@ class ScanOrchestrator:
             config_path=config_path,
             warnings=tuple(_dedupe_strings(warnings)),
         )
+        if progress_callback is not None:
+            progress_callback("complete", len(files), len(files))
+        return summary
 
     def scan_contents(
         self,

@@ -6,7 +6,20 @@ The format follows Keep a Changelog, and this project uses semantic versioning o
 
 ## [Unreleased]
 
-No unreleased changes.
+See the 1.1.2 section for changes being prepared for release.
+
+## [1.1.2] - Unreleased
+
+### Added
+
+- Interactive scan progress for file discovery and per-file scanning, with
+  `--progress` and `--no-progress` controls. Progress is sent to stderr.
+
+### Fixed
+
+- Hardened interactive progress output and added end-to-end coverage for legacy
+  Windows console encodings. The existing report encoding fallback remains in
+  place.
 
 ## [1.1.1] - 2026-06-09
 

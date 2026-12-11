@@ -69,6 +69,46 @@ def test_scan_languages_filters_rule_set(tmp_path: Path):
     assert summary.total_violations == 0
 
 
+def test_scan_paths_reports_discovery_and_per_file_progress(tmp_path: Path):
+    (tmp_path / "first.py").write_text("print('first')\n", encoding="utf-8")
+    (tmp_path / "second.py").write_text("print('second')\n", encoding="utf-8")
+    progress_events: list[tuple[str, int, int]] = []
+
+    summary = ScanOrchestrator([]).scan_paths(
+        [tmp_path],
+        progress_callback=lambda phase, completed, total: progress_events.append(
+            (phase, completed, total)
+        ),
+    )
+
+    assert summary.total_files == 2
+    assert progress_events == [
+        ("discovering", 0, 0),
+        ("scanning", 0, 2),
+        ("scanning", 1, 2),
+        ("scanning", 2, 2),
+        ("complete", 2, 2),
+    ]
+
+
+def test_scan_paths_reports_empty_scan_progress(tmp_path: Path):
+    progress_events: list[tuple[str, int, int]] = []
+
+    summary = ScanOrchestrator([]).scan_paths(
+        [tmp_path / "missing-source-directory"],
+        progress_callback=lambda phase, completed, total: progress_events.append(
+            (phase, completed, total)
+        ),
+    )
+
+    assert summary.total_files == 0
+    assert progress_events == [
+        ("discovering", 0, 0),
+        ("scanning", 0, 0),
+        ("complete", 0, 0),
+    ]
+
+
 def test_pack_status_tracks_warns_even_after_overall_fail():
     packs = [
         load_rule_pack(Path("anaya/packs").joinpath(*pack_id.split("/")).with_suffix(".yml"))

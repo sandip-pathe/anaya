@@ -8,6 +8,15 @@ from pathlib import Path
 from typing import Optional
 
 import typer
+from rich.console import Console
+from rich.progress import (
+    BarColumn,
+    Progress,
+    SpinnerColumn,
+    TaskProgressColumn,
+    TextColumn,
+    TimeElapsedColumn,
+)
 
 from anaya import __version__
 from anaya.config import load_settings
@@ -85,6 +94,11 @@ def scan(
     fail_on: Optional[str] = typer.Option(None, "--fail-on", help="Minimum severity that fails."),
     warn_on: Optional[str] = typer.Option(None, "--warn-on", help="Minimum severity that warns."),
     no_color: bool = typer.Option(False, "--no-color", help="Disable color output."),
+    progress: bool | None = typer.Option(
+        None,
+        "--progress/--no-progress",
+        help="Show scan progress (default: on for interactive terminals).",
+    ),
 ) -> None:
     """Scan a path with deterministic rule packs."""
 
@@ -100,15 +114,25 @@ def scan(
             changed_path if changed_path.is_absolute() else diff_cwd / changed_path
             for changed_path in changed_paths
         ]
-    summary = orchestrator.scan_paths(
-        scan_paths,
-        fail_on=(fail_on or repo_config.thresholds.fail_on),
-        warn_on=(warn_on or repo_config.thresholds.warn_on),
-        ignore=DEFAULT_IGNORES + repo_config.ignore.paths,
-        ignored_rules=repo_config.ignore.rules,
-        languages=repo_config.languages,
-        config_path=str(config_path) if config_path else None,
-    )
+    scan_options = {
+        "fail_on": fail_on or repo_config.thresholds.fail_on,
+        "warn_on": warn_on or repo_config.thresholds.warn_on,
+        "ignore": DEFAULT_IGNORES + repo_config.ignore.paths,
+        "ignored_rules": repo_config.ignore.rules,
+        "languages": repo_config.languages,
+        "config_path": str(config_path) if config_path else None,
+    }
+    use_progress = progress if progress is not None else sys.stderr.isatty()
+    if use_progress:
+        summary = _scan_with_progress(
+            orchestrator,
+            scan_paths,
+            scan_options,
+            force_terminal=progress is True and not sys.stderr.isatty(),
+            no_color=no_color,
+        )
+    else:
+        summary = orchestrator.scan_paths(scan_paths, **scan_options)
 
     rendered = _render(summary, output_format)
     _write_or_echo(rendered, output)
@@ -257,6 +281,51 @@ def _write_or_echo(rendered: str, output: Path | None) -> None:
         output.write_text(rendered + "\n", encoding="utf-8")
     else:
         typer.echo(_console_safe_text(rendered))
+
+
+def _scan_with_progress(
+    orchestrator: ScanOrchestrator,
+    paths: list[Path],
+    scan_options: dict,
+    *,
+    force_terminal: bool,
+    no_color: bool,
+):
+    """Show discovery and per-file scan progress on stderr."""
+
+    console = Console(stderr=True, force_terminal=force_terminal, no_color=no_color)
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("{task.description}"),
+        BarColumn(),
+        TaskProgressColumn(),
+        TimeElapsedColumn(),
+        console=console,
+        transient=False,
+        redirect_stdout=False,
+        redirect_stderr=False,
+    ) as progress_display:
+        task_id = progress_display.add_task("Finding source files", total=None)
+
+        def update_progress(phase: str, completed: int, total: int) -> None:
+            if phase == "discovering":
+                progress_display.update(task_id, description="Finding source files", total=None)
+            elif phase == "scanning":
+                progress_display.update(
+                    task_id,
+                    description=f"Scanning files ({completed}/{total})",
+                    completed=completed,
+                    total=total,
+                )
+            elif phase == "complete":
+                progress_display.update(
+                    task_id,
+                    description=f"Scan finished ({completed} files)",
+                    completed=completed,
+                    total=total,
+                )
+
+        return orchestrator.scan_paths(paths, progress_callback=update_progress, **scan_options)
 
 
 def _console_safe_text(text: str, encoding: str | None = None) -> str:
