@@ -354,12 +354,15 @@ def _scan_with_progress(
             return orchestrator.scan_paths(paths, progress_callback=update_progress, **scan_options)
     except KeyboardInterrupt:
         if scan_state["phase"] == "discovering":
-            console.print("Scan interrupted during file discovery.", style="yellow")
+            console.print(
+                "Scan interrupted during file discovery.", style="yellow", highlight=False
+            )
         else:
             console.print(
                 "Scan interrupted after "
                 f"{scan_state['completed']}/{scan_state['total']} files.",
                 style="yellow",
+                highlight=False,
             )
         raise typer.Exit(code=130) from None
 
