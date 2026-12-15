@@ -34,6 +34,12 @@ Scans show file-discovery and per-file progress on stderr by default. Use
 few seconds so progress stays visible in terminals that do not redraw live bars
 reliably. Reports remain on stdout or in the file selected with `--output`.
 
+By default, Anaya skips common dependency and generated-code paths such as
+`node_modules`, `vendor`, `static/cdn`, minified JavaScript, and bundled
+JavaScript. Files containing a source line longer than 20,000 characters are
+also skipped and listed under `skipped_files.long_line` in machine-readable
+reports.
+
 For CLI-only usage from PyPI, install the base package. Server/GitHub App
 dependencies are optional:
 

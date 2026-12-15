@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from anaya.engine.orchestrator import ScanOrchestrator
+from anaya.engine.orchestrator import MAX_SOURCE_LINE_LENGTH, ScanOrchestrator
 from anaya.engine.repo_config import DEFAULT_PACKS
 from anaya.engine.rule_loader import load_rule_pack
 
@@ -67,6 +67,35 @@ def test_scan_languages_filters_rule_set(tmp_path: Path):
     assert summary.total_files == 1
     assert summary.rules_checked == 0
     assert summary.total_violations == 0
+
+
+def test_default_ignores_skip_vendored_and_minified_javascript(tmp_path: Path):
+    source = tmp_path / "app.py"
+    source.write_text("print('application code')\n", encoding="utf-8")
+    (tmp_path / "node_modules" / "package").mkdir(parents=True)
+    (tmp_path / "node_modules" / "package" / "index.js").write_text("// dependency\n")
+    (tmp_path / "static" / "cdn").mkdir(parents=True)
+    (tmp_path / "static" / "cdn" / "chart.js").write_text("// vendor bundle\n")
+    (tmp_path / "vendor").mkdir()
+    (tmp_path / "vendor" / "library.js").write_text("// vendored code\n")
+    (tmp_path / "app.min.js").write_text("// minified code\n")
+    (tmp_path / "app.bundle.js").write_text("// bundled code\n")
+
+    summary = ScanOrchestrator([]).scan_paths([tmp_path])
+
+    assert summary.total_files == 1
+    assert summary.results[0].file_path.endswith("app.py")
+    assert summary.skipped_files["ignored"] == 5
+
+
+def test_scan_skips_files_with_extremely_long_lines(tmp_path: Path):
+    source = tmp_path / "generated.js"
+    source.write_text("x" * (MAX_SOURCE_LINE_LENGTH + 1), encoding="utf-8")
+
+    summary = ScanOrchestrator([]).scan_paths([source])
+
+    assert summary.total_files == 0
+    assert summary.skipped_files["long_line"] == 1
 
 
 def test_scan_paths_reports_discovery_and_per_file_progress(tmp_path: Path):

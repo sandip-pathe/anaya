@@ -26,11 +26,20 @@ DEFAULT_IGNORES = (
     "venv/**",
     "env/**",
     "node_modules/**",
+    "vendor/**",
+    "third_party/**",
+    "static/cdn/**",
+    "**/vendor/**",
+    "**/third_party/**",
+    "**/static/cdn/**",
+    "*.min.js",
+    "*.bundle.js",
     "dist/**",
     "build/**",
     "*.generated.*",
 )
 MAX_FILE_SIZE_BYTES = 1_000_000
+MAX_SOURCE_LINE_LENGTH = 20_000
 ScanProgressCallback = Callable[[str, int, int], None]
 
 
@@ -92,14 +101,17 @@ class ScanOrchestrator:
         for index, file_path in enumerate(files, start=1):
             file_started = perf_counter()
             content = file_path.read_text(encoding="utf-8", errors="replace")
-            result, file_warnings = self._scan_one(
-                str(file_path),
-                content,
-                active_rules,
-                file_started,
-            )
-            results.append(result)
-            warnings.extend(file_warnings)
+            if any(len(line) > MAX_SOURCE_LINE_LENGTH for line in content.splitlines()):
+                skipped_files["long_line"] = skipped_files.get("long_line", 0) + 1
+            else:
+                result, file_warnings = self._scan_one(
+                    str(file_path),
+                    content,
+                    active_rules,
+                    file_started,
+                )
+                results.append(result)
+                warnings.extend(file_warnings)
             if progress_callback is not None:
                 progress_callback("scanning", index, len(files))
 

@@ -18,6 +18,8 @@ See the 1.1.3 section for changes being prepared for release.
 
 - Refresh scan progress periodically from the scanning thread so terminals show
   updates while a scan is running. Ctrl+C now reports the interruption point.
+- Skip common vendored/minified JavaScript and report files with extremely long
+  source lines instead of spending minutes applying regexes to generated bundles.
 
 ## [1.1.2] - 2026-12-12
 

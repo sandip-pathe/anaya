@@ -16,8 +16,11 @@ Make `anaya scan` visibly active during a local terminal scan, including Windows
 ## Implementation status
 
 Anaya 1.1.2 is published on PyPI and verified from a clean virtual environment.
-The follow-up fix for Windows progress redraw and clear Ctrl+C status is being
-prepared as version 1.1.3.
+The 1.1.3 follow-up enables progress by default, reports interrupted scans,
+skips common vendor/minified assets, and skips/report files with extreme source
+line lengths that can stall regex scanning. A fresh local 1.1.3 wheel completed
+the Horilla DPDP scan in about 20 seconds: 1,981 candidates processed, 7 long-
+line files skipped and reported, and 139 findings.
 
 ## Implementation steps
 
