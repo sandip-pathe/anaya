@@ -31,8 +31,9 @@ anaya scan . --no-config --format table
 
 Interactive terminals show file-discovery and per-file scan progress on stderr.
 Progress is off by default when output is redirected; use `--progress` to force
-it or `--no-progress` to turn it off. Reports remain on stdout or in the file
-selected with `--output`.
+it or `--no-progress` to turn it off. Long scans also print a short status line
+every few seconds so progress stays visible in terminals that do not redraw live
+bars reliably. Reports remain on stdout or in the file selected with `--output`.
 
 For CLI-only usage from PyPI, install the base package. Server/GitHub App
 dependencies are optional:

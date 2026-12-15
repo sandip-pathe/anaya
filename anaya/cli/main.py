@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from time import monotonic
 from typing import Optional
 
 import typer
@@ -294,38 +295,73 @@ def _scan_with_progress(
     """Show discovery and per-file scan progress on stderr."""
 
     console = Console(stderr=True, force_terminal=force_terminal, no_color=no_color)
-    with Progress(
-        SpinnerColumn(),
-        TextColumn("{task.description}"),
-        BarColumn(),
-        TaskProgressColumn(),
-        TimeElapsedColumn(),
-        console=console,
-        transient=False,
-        redirect_stdout=False,
-        redirect_stderr=False,
-    ) as progress_display:
-        task_id = progress_display.add_task("Finding source files", total=None)
+    scan_state = {"phase": "discovering", "completed": 0, "total": 0}
+    last_refresh = monotonic()
+    last_status_line = last_refresh
+    console.print("Finding source files...", markup=False)
 
-        def update_progress(phase: str, completed: int, total: int) -> None:
-            if phase == "discovering":
-                progress_display.update(task_id, description="Finding source files", total=None)
-            elif phase == "scanning":
-                progress_display.update(
-                    task_id,
-                    description=f"Scanning files ({completed}/{total})",
-                    completed=completed,
-                    total=total,
-                )
-            elif phase == "complete":
-                progress_display.update(
-                    task_id,
-                    description=f"Scan finished ({completed} files)",
-                    completed=completed,
-                    total=total,
-                )
+    try:
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("{task.description}"),
+            BarColumn(),
+            TaskProgressColumn(),
+            TimeElapsedColumn(),
+            console=console,
+            transient=False,
+            redirect_stdout=False,
+            redirect_stderr=False,
+            refresh_per_second=4,
+        ) as progress_display:
+            task_id = progress_display.add_task("Finding source files", total=None)
+            progress_display.refresh()
 
-        return orchestrator.scan_paths(paths, progress_callback=update_progress, **scan_options)
+            def update_progress(phase: str, completed: int, total: int) -> None:
+                nonlocal last_refresh, last_status_line
+                scan_state.update(phase=phase, completed=completed, total=total)
+                if phase == "discovering":
+                    progress_display.update(task_id, description="Finding source files", total=None)
+                elif phase == "scanning":
+                    progress_display.update(
+                        task_id,
+                        description=f"Scanning files ({completed}/{total})",
+                        completed=completed,
+                        total=total,
+                    )
+                    if completed == 0:
+                        console.print(f"Found {total} source files; scanning.", markup=False)
+                elif phase == "complete":
+                    progress_display.update(
+                        task_id,
+                        description=f"Scan finished ({completed} files)",
+                        completed=completed,
+                        total=total,
+                    )
+                    console.print(f"Scan finished ({completed} files).", markup=False)
+
+                now = monotonic()
+                if (
+                    phase == "scanning"
+                    and completed > 0
+                    and now - last_status_line >= 5
+                ):
+                    console.print(f"Scanning files ({completed}/{total})", markup=False)
+                    last_status_line = now
+                if phase == "complete" or now - last_refresh >= 0.5:
+                    progress_display.refresh()
+                    last_refresh = now
+
+            return orchestrator.scan_paths(paths, progress_callback=update_progress, **scan_options)
+    except KeyboardInterrupt:
+        if scan_state["phase"] == "discovering":
+            console.print("Scan interrupted during file discovery.", style="yellow")
+        else:
+            console.print(
+                "Scan interrupted after "
+                f"{scan_state['completed']}/{scan_state['total']} files.",
+                style="yellow",
+            )
+        raise typer.Exit(code=130) from None
 
 
 def _console_safe_text(text: str, encoding: str | None = None) -> str:

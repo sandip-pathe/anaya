@@ -6,9 +6,16 @@ The format follows Keep a Changelog, and this project uses semantic versioning o
 
 ## [Unreleased]
 
-See the 1.1.2 section for changes being prepared for release.
+See the 1.1.3 section for changes being prepared for release.
 
-## [1.1.2] - Unreleased
+## [1.1.3] - Unreleased
+
+### Fixed
+
+- Refresh scan progress periodically from the scanning thread so terminals show
+  updates while a scan is running. Ctrl+C now reports the interruption point.
+
+## [1.1.2] - 2026-12-12
 
 ### Added
 

@@ -6,7 +6,9 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from anaya.cli.main import _console_safe_text, app
+import anaya.cli.main as cli_main
+from anaya.cli.main import _console_safe_text, _scan_with_progress, app
+from anaya.engine.orchestrator import ScanOrchestrator
 
 
 def test_root_version_flag():
@@ -15,7 +17,7 @@ def test_root_version_flag():
     result = runner.invoke(app, ["--version"])
 
     assert result.exit_code == 0
-    assert result.output.strip() == "anaya 1.1.2"
+    assert result.output.strip() == "anaya 1.1.3"
 
 
 def test_console_safe_text_escapes_characters_legacy_windows_cannot_print():
@@ -62,6 +64,50 @@ def test_scan_no_progress_suppresses_progress_display():
 
     assert result.exit_code == 0
     assert result.stderr.strip() == ""
+
+
+def test_scan_progress_reports_interrupt_and_returns_interrupt_exit_code(monkeypatch, tmp_path: Path):
+    def interrupt_after_four_files(self, paths, *, progress_callback=None, **options):
+        del self, paths, options
+        assert progress_callback is not None
+        progress_callback("scanning", 0, 10)
+        progress_callback("scanning", 4, 10)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(ScanOrchestrator, "scan_paths", interrupt_after_four_files)
+
+    result = CliRunner().invoke(
+        app,
+        ["scan", str(tmp_path), "--no-config", "--progress"],
+    )
+
+    assert result.exit_code == 130
+    assert "Scan interrupted after 4/10 files." in result.stderr
+
+
+def test_scan_progress_prints_periodic_status_lines(capsys, monkeypatch):
+    timestamps = iter([0.0, 0.0, 0.0, 6.0, 6.0])
+    monkeypatch.setattr(cli_main, "monotonic", lambda: next(timestamps))
+
+    class FakeScanner:
+        def scan_paths(self, paths, *, progress_callback, **options):
+            del paths, options
+            progress_callback("discovering", 0, 0)
+            progress_callback("scanning", 0, 10)
+            progress_callback("scanning", 1, 10)
+            progress_callback("complete", 10, 10)
+            return "done"
+
+    summary = _scan_with_progress(
+        FakeScanner(), [], {}, force_terminal=False, no_color=True
+    )
+    captured = capsys.readouterr()
+
+    assert summary == "done"
+    assert "Finding source files..." in captured.err
+    assert "Found 10 source files; scanning." in captured.err
+    assert "Scanning files (1/10)" in captured.err
+    assert "Scan finished (10 files)." in captured.err
 
 
 def test_scan_progress_and_table_output_survive_legacy_windows_encoding(tmp_path: Path):
