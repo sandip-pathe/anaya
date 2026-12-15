@@ -29,7 +29,7 @@ def test_console_safe_text_escapes_characters_legacy_windows_cannot_print():
     assert "\\u20b9" in rendered
 
 
-def test_scan_progress_uses_stderr_and_keeps_json_stdout_parseable():
+def test_scan_progress_is_on_by_default_and_keeps_json_stdout_parseable():
     runner = CliRunner()
 
     result = runner.invoke(
@@ -40,7 +40,6 @@ def test_scan_progress_uses_stderr_and_keeps_json_stdout_parseable():
             "--no-config",
             "--format",
             "json",
-            "--progress",
         ],
     )
 

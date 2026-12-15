@@ -10,6 +10,10 @@ See the 1.1.3 section for changes being prepared for release.
 
 ## [1.1.3] - Unreleased
 
+### Changed
+
+- Scan progress is enabled by default; use `--no-progress` to disable it.
+
 ### Fixed
 
 - Refresh scan progress periodically from the scanning thread so terminals show

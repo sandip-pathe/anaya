@@ -28,7 +28,7 @@ prepared as version 1.1.3.
 
 2. **Render progress in the CLI.**
    - Wrap `anaya scan` in Rich progress UI on stderr: an initial "Finding source files" spinner, followed by a determinate file count such as "Scanning 42/310 files".
-   - Enable the animated display for interactive terminals. Keep redirected and CI output quiet unless progress is explicitly requested.
+   - Enable progress by default in terminals and redirected runs.
    - Add `--no-progress` to suppress progress when desired. Ensure progress closes on success, scan errors, and Ctrl+C.
    - Do not change report formats, stdout contents, or severity-based exit codes.
 

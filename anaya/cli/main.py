@@ -95,10 +95,10 @@ def scan(
     fail_on: Optional[str] = typer.Option(None, "--fail-on", help="Minimum severity that fails."),
     warn_on: Optional[str] = typer.Option(None, "--warn-on", help="Minimum severity that warns."),
     no_color: bool = typer.Option(False, "--no-color", help="Disable color output."),
-    progress: bool | None = typer.Option(
-        None,
+    progress: bool = typer.Option(
+        True,
         "--progress/--no-progress",
-        help="Show scan progress (default: on for interactive terminals).",
+        help="Show scan progress (default: on).",
     ),
 ) -> None:
     """Scan a path with deterministic rule packs."""
@@ -123,13 +123,12 @@ def scan(
         "languages": repo_config.languages,
         "config_path": str(config_path) if config_path else None,
     }
-    use_progress = progress if progress is not None else sys.stderr.isatty()
-    if use_progress:
+    if progress:
         summary = _scan_with_progress(
             orchestrator,
             scan_paths,
             scan_options,
-            force_terminal=progress is True and not sys.stderr.isatty(),
+            force_terminal=not sys.stderr.isatty(),
             no_color=no_color,
         )
     else:
