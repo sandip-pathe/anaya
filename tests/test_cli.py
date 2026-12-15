@@ -78,7 +78,7 @@ def test_scan_progress_reports_interrupt_and_returns_interrupt_exit_code(monkeyp
 
     result = CliRunner().invoke(
         app,
-        ["scan", str(tmp_path), "--no-config", "--progress"],
+        ["scan", str(tmp_path), "--no-config", "--progress", "--no-color"],
     )
 
     assert result.exit_code == 130
