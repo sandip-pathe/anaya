@@ -16,6 +16,8 @@ Make `anaya scan` visibly active during a local terminal scan, including Windows
 ## Implementation status
 
 Anaya 1.1.2 is published on PyPI and verified from a clean virtual environment.
+Anaya 1.1.3 is published on PyPI through the GitHub release workflow and
+verified by upgrading a clean virtual environment from 1.1.2 to 1.1.3.
 The 1.1.3 follow-up enables progress by default, reports interrupted scans,
 skips common vendor/minified assets, and skips/report files with extreme source
 line lengths that can stall regex scanning. A fresh local 1.1.3 wheel completed
@@ -50,7 +52,7 @@ line files skipped and reported, and 139 findings.
    - Install that wheel in a clean virtual environment and verify `anaya --version` reports the expected version and `anaya scan` shows progress and prints Unicode findings safely.
    - [x] Build and locally verify a wheel from this checkout.
    - [x] Publish 1.1.2 through GitHub Actions and verify a fresh `pip install anaya==1.1.2`.
-   - [ ] Build and verify the 1.1.3 follow-up wheel, then publish it through the GitHub release workflow.
+   - [x] Build and verify the 1.1.3 follow-up wheel, then publish it through the GitHub release workflow.
 
 ## Verification checklist
 
@@ -61,7 +63,7 @@ line files skipped and reported, and 139 findings.
 - [x] A subprocess regression test covers Unicode output with a legacy Windows encoding.
 - [x] Existing test suite passes, including exit-code checks.
 - [x] Verify `pip install anaya==1.1.2` after publishing.
-- [ ] Verify `pip install --upgrade anaya` after publishing 1.1.3.
+- [x] Verify `pip install --upgrade anaya` after publishing 1.1.3.
 
 ## Non-goals
 
