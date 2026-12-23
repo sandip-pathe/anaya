@@ -86,7 +86,7 @@ def format_sarif(summary: ScanSummary, *, automation_id: str = "anaya/default") 
                     }
                 },
                 "invocations": [{"executionSuccessful": True}],
-                "columnKind": "utf16CodeUnits",
+                "columnKind": "unicodeCodePoints",
                 "results": results,
             }
         ],

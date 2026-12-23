@@ -14,40 +14,7 @@ from anaya.reporter.sarif import format_sarif
 from anaya.reporter.table import format_table
 
 
-SARIF_CONTRACT_SCHEMA = {
-    "type": "object",
-    "required": ["version", "$schema", "runs"],
-    "properties": {
-        "version": {"const": "2.1.0"},
-        "runs": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-                "type": "object",
-                "required": ["tool", "results"],
-                "properties": {
-                    "tool": {
-                        "type": "object",
-                        "required": ["driver"],
-                        "properties": {
-                            "driver": {
-                                "type": "object",
-                                "required": ["name", "version", "rules"],
-                            }
-                        },
-                    },
-                    "results": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "required": ["ruleId", "level", "message", "locations"],
-                        },
-                    },
-                },
-            },
-        },
-    },
-}
+SARIF_SCHEMA_PATH = Path("tests/schemas/sarif-2.1.0.json")
 
 
 def _dirty_summary():
@@ -114,7 +81,7 @@ def test_sarif_report_contains_tool_and_results():
     assert result["partialFingerprints"]["anaya/v1"]
     assert "\\" not in result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
     assert rule["helpUri"].startswith("https://")
-    validate(payload, SARIF_CONTRACT_SCHEMA)
+    validate(payload, json.loads(SARIF_SCHEMA_PATH.read_text(encoding="utf-8")))
 
 
 def test_audit_json_report_groups_scan_metadata():
@@ -141,3 +108,24 @@ def test_pr_comment_report_contains_markdown_summary():
     assert "## Anaya Policy Scan" in rendered
     assert "| Pack | Status | Findings |" in rendered
     assert "ANAYA-SEC-001" in rendered
+
+
+def test_reporters_redact_matched_secrets(tmp_path: Path):
+    pack = load_rule_pack(Path("anaya/packs/generic/secrets-detection.yml"))
+    secret = "sk_live_0123456789abcdefghij"
+    source = tmp_path / "leaky.py"
+    source.write_text(f'api_key = "{secret}"\n', encoding="utf-8")
+
+    summary = ScanOrchestrator([pack]).scan_paths([source])
+
+    assert summary.total_violations == 1
+    for rendered in (
+        format_table(summary),
+        format_json(summary),
+        format_sarif(summary),
+        format_audit_json(summary),
+        json.dumps(build_check_run_payloads(summary)),
+    ):
+        assert secret not in rendered
+        assert "[REDACTED]" in rendered
+    assert secret not in format_pr_comment(summary)

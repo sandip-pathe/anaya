@@ -55,3 +55,30 @@ def test_anaya_ignore_suppression_skips_specific_rule(tmp_path: Path):
     summary = ScanOrchestrator([pack]).scan_paths([source])
 
     assert summary.total_violations == 0
+
+
+def test_anaya_ignore_other_rule_does_not_suppress_target_rule(tmp_path: Path):
+    pack = load_rule_pack(Path("anaya/packs/generic/secrets-detection.yml"))
+    source = tmp_path / "suppressed.py"
+    source.write_text(
+        'api_key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"  # anaya: ignore ANAYA-SEC-002\n',
+        encoding="utf-8",
+    )
+
+    summary = ScanOrchestrator([pack]).scan_paths([source])
+
+    assert summary.total_violations == 1
+    assert summary.results[0].violations[0].rule_id == "ANAYA-SEC-001"
+
+
+def test_bare_anaya_ignore_suppresses_all_rules(tmp_path: Path):
+    pack = load_rule_pack(Path("anaya/packs/generic/secrets-detection.yml"))
+    source = tmp_path / "suppressed.py"
+    source.write_text(
+        'api_key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"  # anaya: ignore\n',
+        encoding="utf-8",
+    )
+
+    summary = ScanOrchestrator([pack]).scan_paths([source])
+
+    assert summary.total_violations == 0

@@ -11,8 +11,9 @@ def test_india_dpdp_pack_loads_and_resolves_by_id():
     pack = load_rule_pack(PACK_PATH)
 
     assert pack.id == "india/dpdp-privacy"
-    assert pack.version == "0.1.0"
+    assert pack.version == "0.1.1"
     assert len(pack.rules) == 5
+    assert "do not verify compliance" in pack.description
     assert resolve_pack_identifier("india/dpdp-privacy").resolve() == PACK_PATH.resolve()
     assert validate_rule_pack(PACK_PATH) == []
 

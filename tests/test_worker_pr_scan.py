@@ -167,3 +167,15 @@ async def test_pull_request_scanner_skips_llm_pack_without_openai_key():
     assert result.summary.rules_checked == 0
     assert "ANAYA_OPENAI_API_KEY" in result.summary.warnings[0]
     assert "ANAYA_OPENAI_API_KEY" in github.updated_check_runs[0]["payload"]["output"]["summary"]
+
+
+@pytest.mark.asyncio
+async def test_pull_request_scanner_honors_ignore_paths():
+    config_text = "packs:\n  - generic/secrets-detection\nignore:\n  paths:\n    - src/app.py\n"
+    github = FakeGitHub(config_text=config_text)
+    scanner = PullRequestScanner(github=github, settings=Settings())
+
+    result = await scanner.scan_pull_request(_request())
+
+    assert result.summary.total_violations == 0
+    assert result.summary.skipped_files.get("ignored") == 1

@@ -6,7 +6,17 @@ The format follows Keep a Changelog, and this project uses semantic versioning o
 
 ## [Unreleased]
 
-No unreleased changes.
+### Fixed
+
+- Inline `anaya: ignore <RULE_ID>` now suppresses only that rule; bare
+  `anaya: ignore` still suppresses all rules on the line.
+- Matches from sensitive rules (secrets, PII, privacy tags) are redacted as
+  `[REDACTED]` in snippets across every reporter output.
+- The PR scan worker now honors `ignore.paths` from `anaya.yml`.
+- SARIF output declares `unicodeCodePoints` columns and is validated against
+  the official SARIF 2.1.0 schema in tests.
+- India DPDP pack descriptions and messages now state that findings are
+  heuristic pattern signals, not DPDP compliance verification (pack 0.1.1).
 
 ## [1.1.3] - 2026-12-24
 

@@ -139,6 +139,7 @@ class ScanOrchestrator:
         ignored_rules: tuple[str, ...] = (),
         languages: tuple[str, ...] = (),
         config_path: str | None = None,
+        ignore: tuple[str, ...] = (),
     ) -> ScanSummary:
         """Scan in-memory source files using repo-relative paths."""
 
@@ -146,11 +147,14 @@ class ScanOrchestrator:
         ignored_rule_ids = set(ignored_rules)
         selected_languages = set(languages)
         active_rules = self._active_rules(ignored_rule_ids, selected_languages)
-        skipped_files = {"unsupported": 0, "language_filtered": 0}
+        skipped_files = {"ignored": 0, "unsupported": 0, "language_filtered": 0}
 
         results: list[ScanResult] = []
         warnings = list(self.llm_warnings)
         for file_path, content in files:
+            if ignore and _ignored(Path(file_path), ignore):
+                skipped_files["ignored"] += 1
+                continue
             language = detect_language(file_path)
             if language is None:
                 skipped_files["unsupported"] += 1

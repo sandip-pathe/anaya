@@ -1,9 +1,9 @@
 pack:
   id: "india/dpdp-privacy"
-  version: "0.1.0"
+  version: "0.1.1"
   name: "India DPDP Privacy"
-  description: "Experimental DPDP Act aligned privacy and data-protection signals converted from legacy Indian data-security rules. This pack is not legal advice and does not prove full statutory compliance."
-  last_updated: "2026-06-08"
+  description: "Experimental, pattern-only signals loosely related to DPDP Act privacy themes (PII exposure, secrets, TLS, API responses, hardcoded configuration). Rules are heuristic regex matches over single source lines: they do not verify compliance with any DPDP section, are not a DPDP audit, and are not legal advice. Statutory references are context only."
+  last_updated: "2026-12-24"
   authors: ["Anaya Team"]
   sources:
     - url: "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
@@ -14,7 +14,7 @@ pack:
 rules:
   - id: "DPDP-DATA-001"
     name: "Sensitive Identifiers In Logs Or Files"
-    description: "Personal identifiers such as Aadhaar and PAN should not be logged, printed, or written to unencrypted files."
+    description: "Heuristic signal only: matches lines that reference Aadhaar/PAN-like field names inside print, logger, f-string, or file-write calls. It does not prove personal data was logged and does not verify DPDP compliance."
     type: pattern
     severity: HIGH
     languages: [python, javascript, typescript]
@@ -27,17 +27,17 @@ rules:
         description: "Matches f-strings interpolating Aadhaar or PAN fields."
       - regex: 'open\s*\([^)]*["'']w["''][^)]*\).*(?:aadhaar|aadhar|pan_number|pan_card)'
         description: "Matches writes of Aadhaar or PAN fields to files."
-    message: "Sensitive identifier appears in logs, output, or file writes at line {line}."
+    message: "Sensitive identifier-like field appears in logs, output, or file writes at line {line} (heuristic pattern signal; not a DPDP compliance determination)."
     fix_hint: "Mask or omit Aadhaar/PAN values and avoid writing them to unencrypted files."
     references:
       - url: "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
-        title: "DPDP Act, 2023, sections 2(t), 2(u), and 8(5)"
+        title: "DPDP Act, 2023 (context only; this pattern does not verify compliance)"
     tags: ["india", "dpdp", "dpdpa", "privacy", "pii"]
     enabled: true
 
   - id: "DPDP-DATA-002"
     name: "Hardcoded Credentials Or Secrets"
-    description: "Database credentials, API keys, and secrets must not be hardcoded in source code."
+    description: "Heuristic signal only: matches common hardcoded credential patterns. It is a generic secrets check, not a DPDP compliance check."
     type: pattern
     severity: HIGH
     languages: [python, javascript, typescript]
@@ -52,17 +52,17 @@ rules:
         description: "Matches psycopg2 connection calls with inline passwords."
       - regex: 'SQLALCHEMY_DATABASE_URI\s*=\s*["''].*:[^:]+:[^@]+@.*["'']'
         description: "Matches SQLAlchemy database URIs with embedded credentials."
-    message: "Hardcoded credential or secret appears at line {line}."
+    message: "Hardcoded credential or secret-like value appears at line {line} (heuristic pattern signal; not a DPDP compliance determination)."
     fix_hint: "Load credentials from environment variables or a managed secret store."
     references:
       - url: "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
-        title: "DPDP Act, 2023, section 8(5)"
+        title: "DPDP Act, 2023 (context only; this pattern does not verify compliance)"
     tags: ["india", "dpdp", "dpdpa", "secrets", "security"]
     enabled: true
 
   - id: "DPDP-DATA-003"
     name: "Encryption Disabled Or Missing"
-    description: "Encryption must be explicitly enabled for database connections and API calls handling sensitive data."
+    description: "Heuristic signal only: matches common TLS-verification-disabled or SSL-disabled configuration patterns. It does not establish whether sensitive data is encrypted at rest or in transit, and does not verify DPDP compliance."
     type: pattern
     severity: MEDIUM
     languages: [python, javascript, typescript]
@@ -77,17 +77,17 @@ rules:
         description: "Matches Python requests calls with TLS verification disabled."
       - regex: 'mysql\.connector\.connect\s*\((?![^)]*ssl)'
         description: "Matches MySQL connection calls without an explicit SSL option."
-    message: "Encryption or TLS verification appears disabled or missing at line {line}."
+    message: "Encryption or TLS verification appears disabled or missing at line {line} (heuristic pattern signal; not a DPDP compliance determination)."
     fix_hint: "Enable TLS verification and require SSL options for sensitive database/API connections."
     references:
       - url: "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
-        title: "DPDP Act, 2023, section 8(5)"
+        title: "DPDP Act, 2023 (context only; this pattern does not verify compliance)"
     tags: ["india", "dpdp", "dpdpa", "tls", "encryption", "security"]
     enabled: true
 
   - id: "DPDP-DATA-004"
     name: "Unmasked PII In API Responses"
-    description: "API responses should not expose full personal data fields such as email, phone, card, CVV, or account numbers unless necessary for a lawful purpose."
+    description: "Heuristic signal only: matches response-construction lines that mention PII-like field names. It does not inspect response schemas or runtime data and does not verify DPDP compliance."
     type: pattern
     severity: HIGH
     languages: [python, javascript, typescript]
@@ -98,17 +98,17 @@ rules:
         description: "Matches response constructors containing sensitive PII fields."
       - regex: '\.json\s*\(\).*(?:email|phone|mobile|card_number|cvv|account_number)'
         description: "Matches JSON response handling involving sensitive PII fields."
-    message: "API response may expose unmasked PII at line {line}."
+    message: "API response line mentions PII-like fields at line {line} (heuristic pattern signal; not a DPDP compliance determination)."
     fix_hint: "Mask PII fields and only expose the minimum data needed by the caller."
     references:
       - url: "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
-        title: "DPDP Act, 2023, sections 4, 6(1), and 8(5)"
+        title: "DPDP Act, 2023 (context only; this pattern does not verify compliance)"
     tags: ["india", "dpdp", "dpdpa", "privacy", "pii", "minimization"]
     enabled: true
 
   - id: "DPDP-DATA-005"
     name: "Hardcoded Sensitive Configuration"
-    description: "Sensitive configuration values must be loaded from environment variables, not hardcoded."
+    description: "Heuristic signal only: matches hardcoded key, host, or secret configuration constants. It is a generic configuration-hygiene check, not a DPDP compliance check."
     type: pattern
     severity: MEDIUM
     languages: [python, javascript, typescript]
@@ -121,10 +121,10 @@ rules:
         description: "Matches hardcoded non-local database hosts."
       - regex: 'ENCRYPTION_KEY\s*=\s*["''][^"'']+["'']'
         description: "Matches hardcoded encryption key constants."
-    message: "Sensitive configuration appears hardcoded at line {line}."
+    message: "Sensitive configuration appears hardcoded at line {line} (heuristic pattern signal; not a DPDP compliance determination)."
     fix_hint: "Load environment-specific configuration from environment variables or a secure config service."
     references:
       - url: "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
-        title: "DPDP Act, 2023, sections 8(4) and 8(5)"
-    tags: ["india", "dpdp", "dpdpa", "configuration", "security"]
+        title: "DPDP Act, 2023 (context only; this pattern does not verify compliance)"
+    tags: ["india", "dpdp", "dpdpa", "configuration", "secrets", "security"]
     enabled: true

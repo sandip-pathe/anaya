@@ -64,6 +64,7 @@ class PullRequestScanner:
             ignored_rules=config.ignore.rules,
             languages=config.languages,
             config_path=CONFIG_PATH,
+            ignore=config.ignore.paths,
         )
         check_run_updates = await self._update_check_run(
             request,

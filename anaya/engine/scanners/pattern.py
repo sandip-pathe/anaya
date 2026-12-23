@@ -21,6 +21,13 @@ LANGUAGE_BY_SUFFIX = {
     ".rs": "rust",
 }
 
+REDACTED_MATCH = "[REDACTED]"
+REDACTION_TAGS = frozenset({"secrets", "passwords", "private-key", "pii", "privacy"})
+_SUPPRESSION_DIRECTIVE = re.compile(
+    r"(?:noqa\s*:\s*|anaya\s*:\s*ignore\b)([^#]*)",
+    re.IGNORECASE,
+)
+
 
 class PatternScanner(Scanner):
     """Scan source text with rule-pack regex patterns."""
@@ -81,15 +88,15 @@ def _rule_applies(rule: Rule, language: str) -> bool:
 
 
 def _has_inline_suppression(line: str, rule_id: str) -> bool:
-    lowered = line.lower()
-    return (
-        f"noqa: {rule_id.lower()}" in lowered
-        or f"noqa:{rule_id.lower()}" in lowered
-        or "noqa: anaya" in lowered
-        or "noqa:anaya" in lowered
-        or f"anaya: ignore {rule_id.lower()}" in lowered
-        or "anaya: ignore" in lowered
-    )
+    target = rule_id.lower()
+    for match in _SUPPRESSION_DIRECTIVE.finditer(line):
+        tail = match.group(1).strip().lower()
+        if not tail:
+            return True
+        tokens = [token for token in re.split(r"[\s,]+", tail) if token]
+        if "anaya" in tokens or target in tokens:
+            return True
+    return False
 
 
 def _build_violation(
@@ -99,13 +106,15 @@ def _build_violation(
     line: str,
     match: re.Match[str],
 ) -> Violation:
-    snippet = line.rstrip()
+    redact = bool(set(rule.tags) & REDACTION_TAGS)
+    snippet = _redact_match(line.rstrip(), match) if redact else line.rstrip()
+    match_value = REDACTED_MATCH if redact else match.group(0)
     message = _render_template(
         rule.message,
         {
             "line": line_number,
             "file": file_path,
-            "match": match.group(0),
+            "match": match_value,
             "rule": rule.id,
         },
     )
@@ -124,6 +133,14 @@ def _build_violation(
         pack_id=rule.pack_id,
         confidence=1.0,
     )
+
+
+def _redact_match(snippet: str, match: re.Match[str]) -> str:
+    start = min(match.start(), len(snippet))
+    end = min(match.end(), len(snippet))
+    if start >= end:
+        return snippet
+    return f"{snippet[:start]}{REDACTED_MATCH}{snippet[end:]}"
 
 
 def _render_template(template: str, values: dict[str, object]) -> str:
