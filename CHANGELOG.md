@@ -6,9 +6,9 @@ The format follows Keep a Changelog, and this project uses semantic versioning o
 
 ## [Unreleased]
 
-See the 1.1.3 section for changes being prepared for release.
+No unreleased changes.
 
-## [1.1.3] - Unreleased
+## [1.1.3] - 2026-12-24
 
 ### Changed
 
