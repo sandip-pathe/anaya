@@ -13,7 +13,7 @@ not been implemented yet. For focused setup docs, also see:
 - `docs/PACK_AUTHORING.md`
 - `docs/LLM_RULES.md`
 - `docs/MANUAL_CHECKS.md`
-- `docs/IMPLEMENTATION_PLAN.md`
+- `docs/PRD.md`
 
 ## 1. Product Shape
 
