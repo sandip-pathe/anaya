@@ -52,7 +52,10 @@ class PatternScanner(Scanner):
                 if _has_inline_suppression(line, rule.id):
                     continue
                 for pattern in rule.patterns:
-                    if any(re.search(exclude, line, re.IGNORECASE) for exclude in pattern.exclude_patterns):
+                    if any(
+                        re.search(exclude, line, re.IGNORECASE)
+                        for exclude in pattern.exclude_patterns
+                    ):
                         continue
                     match = re.search(pattern.regex, line, re.IGNORECASE)
                     if not match:

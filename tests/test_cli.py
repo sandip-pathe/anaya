@@ -65,7 +65,9 @@ def test_scan_no_progress_suppresses_progress_display():
     assert result.stderr.strip() == ""
 
 
-def test_scan_progress_reports_interrupt_and_returns_interrupt_exit_code(monkeypatch, tmp_path: Path):
+def test_scan_progress_reports_interrupt_and_returns_interrupt_exit_code(
+    monkeypatch, tmp_path: Path
+):
     def interrupt_after_four_files(self, paths, *, progress_callback=None, **options):
         del self, paths, options
         assert progress_callback is not None
@@ -97,9 +99,7 @@ def test_scan_progress_prints_periodic_status_lines(capsys, monkeypatch):
             progress_callback("complete", 10, 10)
             return "done"
 
-    summary = _scan_with_progress(
-        FakeScanner(), [], {}, force_terminal=False, no_color=True
-    )
+    summary = _scan_with_progress(FakeScanner(), [], {}, force_terminal=False, no_color=True)
     captured = capsys.readouterr()
 
     assert summary == "done"
@@ -334,7 +334,9 @@ def test_scan_diff_uses_changed_files(tmp_path: Path):
     )
     source.write_text("print('clean')\n", encoding="utf-8")
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True, capture_output=True)
-    subprocess.run(["git", "commit", "-m", "initial"], cwd=tmp_path, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "commit", "-m", "initial"], cwd=tmp_path, check=True, capture_output=True
+    )
     source.write_text('api_key = "anaya_test_secret_1234567890"\n', encoding="utf-8")
 
     result = runner.invoke(app, ["scan", str(tmp_path), "--no-config", "--diff", "HEAD"])

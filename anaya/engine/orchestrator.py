@@ -208,7 +208,9 @@ class ScanOrchestrator:
         return (
             ScanResult(
                 file_path=file_path,
-                violations=tuple(sorted(violations, key=lambda item: (item.line_number, item.rule_id))),
+                violations=tuple(
+                    sorted(violations, key=lambda item: (item.line_number, item.rule_id))
+                ),
                 rules_checked=len(active_rules),
                 scan_duration_ms=elapsed_ms,
             ),
@@ -374,7 +376,9 @@ def _summarize(
             {"status": "PASS", "total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0},
         )
         pack_stats["total"] = int(pack_stats["total"]) + 1
-        pack_stats[violation.severity.lower()] = int(pack_stats.get(violation.severity.lower(), 0)) + 1
+        pack_stats[violation.severity.lower()] = (
+            int(pack_stats.get(violation.severity.lower(), 0)) + 1
+        )
         if severity_at_least(violation.severity, fail_on):
             status = "FAIL"
             pack_stats["status"] = "FAIL"

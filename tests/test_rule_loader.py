@@ -85,7 +85,9 @@ def test_rule_pack_rejects_unsupported_language(tmp_path: Path):
 
 def test_rule_pack_rejects_non_semver_version(tmp_path: Path):
     pack_path = tmp_path / "bad-version.yml"
-    pack_path.write_text("pack:\n  id: custom/bad\n  version: soon\nrules:\n  - nope\n", encoding="utf-8")
+    pack_path.write_text(
+        "pack:\n  id: custom/bad\n  version: soon\nrules:\n  - nope\n", encoding="utf-8"
+    )
 
     with pytest.raises(RulePackError, match="SemVer"):
         load_rule_pack(pack_path)

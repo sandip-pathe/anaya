@@ -36,11 +36,7 @@ def test_india_dpdp_pack_detects_converted_rule_ids(tmp_path: Path):
     pack = load_rule_pack(PACK_PATH)
 
     summary = ScanOrchestrator([pack]).scan_paths([source])
-    rule_ids = {
-        violation.rule_id
-        for result in summary.results
-        for violation in result.violations
-    }
+    rule_ids = {violation.rule_id for result in summary.results for violation in result.violations}
 
     assert rule_ids == {
         "DPDP-DATA-001",

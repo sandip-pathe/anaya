@@ -9,11 +9,7 @@ def test_python_ast_audit_rules_find_missing_audit_calls():
     summary = ScanOrchestrator([pack]).scan_paths(
         [Path("tests/fixtures/python/dirty/missing_audit.py")]
     )
-    rule_ids = {
-        violation.rule_id
-        for result in summary.results
-        for violation in result.violations
-    }
+    rule_ids = {violation.rule_id for result in summary.results for violation in result.violations}
 
     assert rule_ids == {"ANAYA-AUDIT-004", "ANAYA-AUDIT-005", "ANAYA-AUDIT-006"}
     assert summary.total_violations == 3

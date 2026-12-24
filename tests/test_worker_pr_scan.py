@@ -89,12 +89,7 @@ async def test_pull_request_scanner_fetches_files_scans_and_updates_check_run():
 
 @pytest.mark.asyncio
 async def test_pull_request_scanner_loads_custom_pack_from_base_ref():
-    config_text = (
-        "packs:\n"
-        "  - policies/custom.yml\n"
-        "thresholds:\n"
-        "  fail_on: HIGH\n"
-    )
+    config_text = "packs:\n  - policies/custom.yml\nthresholds:\n  fail_on: HIGH\n"
     custom_pack_text = "\n".join(
         [
             "pack:",
@@ -132,12 +127,7 @@ async def test_pull_request_scanner_loads_custom_pack_from_base_ref():
 
 @pytest.mark.asyncio
 async def test_pull_request_scanner_skips_llm_pack_without_openai_key():
-    config_text = (
-        "packs:\n"
-        "  - policies/custom.yml\n"
-        "llm:\n"
-        "  enabled: true\n"
-    )
+    config_text = "packs:\n  - policies/custom.yml\nllm:\n  enabled: true\n"
     custom_pack_text = "\n".join(
         [
             "pack:",

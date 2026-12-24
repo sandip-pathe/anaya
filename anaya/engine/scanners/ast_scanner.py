@@ -55,7 +55,9 @@ def _rule_applies_to_function(rule: Rule, node: ast.FunctionDef | ast.AsyncFunct
     return bool(re.search(str(raw_ast.get("name_matches", "")), node.name, re.IGNORECASE))
 
 
-def _function_contains_required_call(rule: Rule, node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+def _function_contains_required_call(
+    rule: Rule, node: ast.FunctionDef | ast.AsyncFunctionDef
+) -> bool:
     raw_ast = rule.raw.get("ast", {})
     required_patterns = tuple(str(pattern) for pattern in raw_ast.get("must_contain", ()))
     for child in ast.walk(node):
@@ -101,7 +103,9 @@ def _build_violation(
         end_line=getattr(node, "end_lineno", None),
         column=node.col_offset + 1,
         snippet=snippet,
-        message=rule.message.format(line=line_number, file=file_path, function=node.name, rule=rule.id),
+        message=rule.message.format(
+            line=line_number, file=file_path, function=node.name, rule=rule.id
+        ),
         fix_hint=rule.fix_hint,
         references=rule.references,
         pack_id=rule.pack_id,

@@ -192,9 +192,7 @@ def create_openai_judge(settings: Settings) -> tuple[OpenAIJudge | None, tuple[s
 
 def _rule_applies(rule: Rule, language: str) -> bool:
     return (
-        rule.enabled
-        and rule.type == "llm"
-        and (not rule.languages or language in rule.languages)
+        rule.enabled and rule.type == "llm" and (not rule.languages or language in rule.languages)
     )
 
 

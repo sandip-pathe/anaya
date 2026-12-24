@@ -58,11 +58,7 @@ def test_appsec_and_pii_fixture_triggers_multiple_packs():
     summary = ScanOrchestrator(packs).scan_paths(
         [Path("tests/fixtures/python/dirty/appsec_and_pii.py")]
     )
-    rule_ids = {
-        violation.rule_id
-        for result in summary.results
-        for violation in result.violations
-    }
+    rule_ids = {violation.rule_id for result in summary.results for violation in result.violations}
 
     assert "ANAYA-OWASP-001" in rule_ids
     assert "ANAYA-OWASP-002" in rule_ids
@@ -84,11 +80,7 @@ def test_dirty_fixture_matrix_matches_expected_rule_ids(
     expected_rule_ids: set[str],
 ):
     summary = ScanOrchestrator(_load_default_packs()).scan_paths([fixture])
-    rule_ids = {
-        violation.rule_id
-        for result in summary.results
-        for violation in result.violations
-    }
+    rule_ids = {violation.rule_id for result in summary.results for violation in result.violations}
 
     assert rule_ids == expected_rule_ids
 
@@ -110,11 +102,7 @@ def test_provider_secret_patterns_detect_runtime_generated_values(tmp_path: Path
     pack = load_rule_pack(Path("anaya/packs/generic/secrets-detection.yml"))
 
     summary = ScanOrchestrator([pack]).scan_paths([source])
-    rule_ids = {
-        violation.rule_id
-        for result in summary.results
-        for violation in result.violations
-    }
+    rule_ids = {violation.rule_id for result in summary.results for violation in result.violations}
 
     assert {"ANAYA-SEC-004", "ANAYA-SEC-005"} <= rule_ids
 

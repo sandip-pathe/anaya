@@ -147,7 +147,9 @@ def _load_packs(raw_packs: Any, config_path: Path) -> tuple[str, ...]:
         elif isinstance(item, dict) and isinstance(item.get("id"), str):
             packs.append(item["id"])
         else:
-            raise RepositoryConfigError(f"{config_path}: each pack must be a string or mapping with id")
+            raise RepositoryConfigError(
+                f"{config_path}: each pack must be a string or mapping with id"
+            )
     return tuple(packs)
 
 

@@ -167,8 +167,7 @@ class PullRequestScanner:
                 config = load_repository_config(config_path)
 
             pack_paths = [
-                resolve_pack_identifier(pack_id, base_dir=temp_root)
-                for pack_id in config.packs
+                resolve_pack_identifier(pack_id, base_dir=temp_root) for pack_id in config.packs
             ]
             llm_judge, llm_warnings = (None, ())
             if config.llm.enabled:

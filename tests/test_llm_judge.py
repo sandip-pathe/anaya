@@ -139,10 +139,7 @@ def test_function_scope_sends_python_functions_not_lines(tmp_path: Path):
         ]
     )
 
-    prompts = [
-        call["input"][0]["content"][0]["text"]
-        for call in client.responses.calls
-    ]
+    prompts = [call["input"][0]["content"][0]["text"] for call in client.responses.calls]
     assert len(prompts) == 2
     assert "Scope: function transfer" in prompts[0]
     assert "Scope: function refund" in prompts[1]

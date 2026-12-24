@@ -9,7 +9,12 @@ import httpx
 import jwt
 import pytest
 
-from anaya.api.github import GitHubAppClient, create_app_jwt, encode_sarif_for_upload, load_private_key
+from anaya.api.github import (
+    GitHubAppClient,
+    create_app_jwt,
+    encode_sarif_for_upload,
+    load_private_key,
+)
 from anaya.config import Settings
 
 
@@ -20,10 +25,14 @@ def _test_private_key() -> tuple[str, str]:
         format=serialization.PrivateFormat.PKCS8,
         encryption_algorithm=serialization.NoEncryption(),
     ).decode("utf-8")
-    public_pem = key.public_key().public_bytes(
-        encoding=serialization.Encoding.PEM,
-        format=serialization.PublicFormat.SubjectPublicKeyInfo,
-    ).decode("utf-8")
+    public_pem = (
+        key.public_key()
+        .public_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        .decode("utf-8")
+    )
     return private_pem, public_pem
 
 

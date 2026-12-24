@@ -27,7 +27,9 @@ def test_clean_fixture_has_no_findings():
 def test_inline_rule_suppression_skips_specific_rule(tmp_path: Path):
     pack = load_rule_pack(Path("anaya/packs/generic/secrets-detection.yml"))
     source = tmp_path / "suppressed.py"
-    source.write_text('api_key = "anaya_test_secret_1234567890"  # noqa: ANAYA-SEC-001\n', encoding="utf-8")
+    source.write_text(
+        'api_key = "anaya_test_secret_1234567890"  # noqa: ANAYA-SEC-001\n', encoding="utf-8"
+    )
 
     summary = ScanOrchestrator([pack]).scan_paths([source])
 

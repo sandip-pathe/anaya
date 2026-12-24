@@ -8,7 +8,14 @@ from typing import Any
 
 import yaml
 
-from anaya.engine.models import RULE_TYPES, SEVERITY_ORDER, SUPPORTED_LANGUAGES, Rule, RulePack, RulePattern
+from anaya.engine.models import (
+    RULE_TYPES,
+    SEVERITY_ORDER,
+    SUPPORTED_LANGUAGES,
+    Rule,
+    RulePack,
+    RulePattern,
+)
 
 
 SEMVER_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
@@ -137,12 +144,16 @@ def _load_patterns(raw_rule: dict[str, Any], rule_id: str, pack_path: Path) -> l
                 raise RulePackError(f"{pack_path}: {rule_id} exclude_patterns must be a list")
             exclude_patterns = tuple(str(value) for value in raw_excludes)
         else:
-            raise RulePackError(f"{pack_path}: {rule_id} pattern entries must be strings or mappings")
+            raise RulePackError(
+                f"{pack_path}: {rule_id} pattern entries must be strings or mappings"
+            )
 
         _compile_regex(regex, pack_path, rule_id)
         for exclude in exclude_patterns:
             _compile_regex(exclude, pack_path, rule_id)
-        patterns.append(RulePattern(regex=regex, description=description, exclude_patterns=exclude_patterns))
+        patterns.append(
+            RulePattern(regex=regex, description=description, exclude_patterns=exclude_patterns)
+        )
 
     return patterns
 
@@ -175,7 +186,9 @@ def _validate_ast_rule(raw_rule: dict[str, Any], rule_id: str, pack_path: Path) 
     _compile_regex(name_matches, pack_path, rule_id)
 
     must_contain = raw_ast.get("must_contain", [])
-    if not isinstance(must_contain, list) or not all(isinstance(item, str) for item in must_contain):
+    if not isinstance(must_contain, list) or not all(
+        isinstance(item, str) for item in must_contain
+    ):
         raise RulePackError(f"{pack_path}: {rule_id} ast.must_contain must be a string list")
     if not must_contain:
         raise RulePackError(f"{pack_path}: {rule_id} ast.must_contain must not be empty")
