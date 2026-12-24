@@ -162,7 +162,7 @@ def test_scan_output_creates_parent_directory(tmp_path: Path):
 
     assert result.exit_code == 1
     assert output_path.exists()
-    assert '"total_violations": 4' in output_path.read_text(encoding="utf-8")
+    assert '"total_violations": 6' in output_path.read_text(encoding="utf-8")
 
 
 def test_scan_uses_config_ignores(tmp_path: Path):

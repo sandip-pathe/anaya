@@ -19,6 +19,7 @@ DEFAULT_PACKS = (
     "generic/pii-handling",
     "generic/tls-encryption",
     "generic/audit-logging",
+    "india/dpdp-privacy",
 )
 
 

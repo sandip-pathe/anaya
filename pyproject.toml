@@ -70,7 +70,7 @@ where = ["."]
 include = ["anaya*"]
 
 [tool.setuptools.package-data]
-anaya = ["packs/**/*.yml"]
+anaya = ["packs/**/*.yml", "catalog/*.yml"]
 
 [tool.ruff]
 line-length = 100

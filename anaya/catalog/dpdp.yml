@@ -1,0 +1,113 @@
+catalog:
+  id: "dpdp"
+  version: "0.1.0"
+  name: "India Digital Personal Data Protection Act obligations"
+  jurisdiction: "India"
+  source_url: "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
+  disclaimer: >
+    This catalog maps Digital Personal Data Protection Act, 2023 obligations to
+    machine signals produced by Anaya rules. Entries state what is checked and
+    what is not checked. This catalog is not legal advice and produces no
+    compliance determination; only a Data Protection Officer or auditor can
+    assess compliance.
+
+controls:
+  - control_id: "DPDP-CTRL-SEC-LOG-EXPOSURE"
+    title: "Personal data must not be exposed in logs or output"
+    section: "DPDP Act s.8(5) (reasonable security safeguards) - context"
+    machine_checkable: true
+    rule_ids: ["DPDP-DATA-001", "ANAYA-PII-001"]
+    scope_notes:
+      checked: "Single-line pattern detection of Aadhaar/PAN-like field names in print, logger, f-string, and file-write statements."
+      not_checked: "Runtime data flow, structured log payloads, log aggregation pipelines, and non-Indian identifier fields."
+    evidence: "Each finding lists file, line, and rule ID. Absence of findings is absence of pattern signals, not proof of compliance."
+
+  - control_id: "DPDP-CTRL-SEC-SECRETS"
+    title: "Credentials must not be hardcoded in source"
+    section: "DPDP Act s.8(5) (reasonable security safeguards) - context"
+    machine_checkable: true
+    rule_ids: ["DPDP-DATA-002", "DPDP-DATA-005", "ANAYA-SEC-001", "ANAYA-SEC-002", "ANAYA-SEC-003", "ANAYA-SEC-004", "ANAYA-SEC-005", "ANAYA-SEC-006"]
+    scope_notes:
+      checked: "Single-line pattern detection of hardcoded API keys, passwords, connection strings, key material, and bearer tokens."
+      not_checked: "Secrets in environment files, CI configuration, infrastructure code, and secret managers."
+    evidence: "Each finding lists file, line, and rule ID. Absence of findings is absence of pattern signals, not proof of compliance."
+
+  - control_id: "DPDP-CTRL-SEC-TRANSIT"
+    title: "Transport encryption must not be disabled"
+    section: "DPDP Act s.8(5) (reasonable security safeguards) - context"
+    machine_checkable: true
+    rule_ids: ["DPDP-DATA-003", "ANAYA-TLS-001", "ANAYA-TLS-002", "ANAYA-TLS-003", "ANAYA-TLS-004"]
+    scope_notes:
+      checked: "Single-line pattern detection of disabled TLS verification, disabled SSL flags, plaintext http:// URLs, and weak TLS versions."
+      not_checked: "Actual network topology, certificate validity, mTLS configuration, and encryption at rest."
+    evidence: "Each finding lists file, line, and rule ID. Absence of findings is absence of pattern signals, not proof of compliance."
+
+  - control_id: "DPDP-CTRL-SEC-PII-EXPOSURE"
+    title: "Personal data exposure in API responses and errors"
+    section: "DPDP Act s.8(4) (appropriate technical and organisational measures) - context"
+    machine_checkable: true
+    rule_ids: ["DPDP-DATA-004", "ANAYA-PII-002", "ANAYA-PII-003"]
+    scope_notes:
+      checked: "Single-line pattern detection of PII-like field names in response construction and error handling."
+      not_checked: "Response schemas, serializers, runtime payloads, and cross-field minimization."
+    evidence: "Each finding lists file, line, and rule ID. Absence of findings is absence of pattern signals, not proof of compliance."
+
+  - control_id: "DPDP-CTRL-RETENTION-ERASURE"
+    title: "Erase personal data when consent is withdrawn or the purpose is served"
+    section: "DPDP Act s.8(7)"
+    machine_checkable: false
+    rule_ids: []
+    scope_notes:
+      checked: "Nothing. No Anaya rule can verify retention or erasure behaviour today."
+      not_checked: "Retention schedules, TTL configuration, deletion jobs, and data lifecycle across stores. Requires data-lifecycle analysis that pattern and AST scanning cannot provide."
+    evidence: "No machine evidence is produced for this control."
+
+  - control_id: "DPDP-CTRL-BREACH-NOTIFY"
+    title: "Intimate the Board and affected Data Principals of a personal data breach"
+    section: "DPDP Act s.8(6)"
+    machine_checkable: false
+    rule_ids: []
+    scope_notes:
+      checked: "Nothing. Breach intimation is an operational process, not a code property."
+      not_checked: "Incident runbooks, notification workflows, monitoring, and registries. A code path named 'notify' proves nothing."
+    evidence: "No machine evidence is produced for this control."
+
+  - control_id: "DPDP-CTRL-DPO-CONTACT"
+    title: "Publish business contact information of the Data Protection Officer or responsible person"
+    section: "DPDP Act s.8(9)"
+    machine_checkable: false
+    rule_ids: []
+    scope_notes:
+      checked: "Nothing. This obligation concerns published information, not source code."
+      not_checked: "Public websites, privacy notices, and policy artifacts."
+    evidence: "No machine evidence is produced for this control."
+
+  - control_id: "DPDP-CTRL-GRIEVANCE"
+    title: "Establish an effective grievance redressal mechanism"
+    section: "DPDP Act s.8(10)"
+    machine_checkable: false
+    rule_ids: []
+    scope_notes:
+      checked: "Nothing. An effective mechanism is an operational and organisational property."
+      not_checked: "Support workflows, SLAs, and escalation paths. The presence of a support route in code does not establish effectiveness."
+    evidence: "No machine evidence is produced for this control."
+
+  - control_id: "DPDP-CTRL-ERASURE-REQUEST"
+    title: "Handle Data Principal requests for correction and erasure"
+    section: "DPDP Act s.12"
+    machine_checkable: false
+    rule_ids: []
+    scope_notes:
+      checked: "Nothing. No Anaya rule verifies request handling today."
+      not_checked: "Request routes, deletion fan-out across data stores and processors, and legal-hold exceptions. Requires route and datastore analysis."
+    evidence: "No machine evidence is produced for this control."
+
+  - control_id: "DPDP-CTRL-CHILD-CONSENT"
+    title: "Verifiable consent before processing children's personal data; no tracking or targeted advertising directed at children"
+    section: "DPDP Act s.9(1), s.9(3)"
+    machine_checkable: false
+    rule_ids: []
+    scope_notes:
+      checked: "Nothing. Verifiable consent and behavioural tracking are runtime and product properties."
+      not_checked: "Consent flows, age verification, analytics and ad SDK integration, and data sharing."
+    evidence: "No machine evidence is produced for this control."

@@ -6,6 +6,25 @@ The format follows Keep a Changelog, and this project uses semantic versioning o
 
 ## [Unreleased]
 
+### Added
+
+- Obligation catalogs: a versioned YAML artifact mapping regulatory
+  obligations to rules with explicit checked/not-checked scope notes, plus a
+  loader with strict validation (`anaya/engine/catalog.py`).
+- Bundled India DPDP catalog 0.1.0 covering ten obligations (four
+  machine-checkable, six explicitly not machine-checkable).
+- `anaya evidence` command: scans a path and emits a per-obligation evidence
+  report (table or JSON) with an honest status vocabulary (`signal`,
+  `no_signal`, `not_checked`) and a disclaimer that findings are engineering
+  signals, not compliance determinations. Exits non-zero when any control
+  has signals.
+- The India DPDP pack is now part of the default pack set.
+
+### Fixed
+
+- DPDP-DATA-001 no longer fires on lines mentioning masked, redacted, hashed,
+  tokenized, truncated, or last-4 identifier values.
+
 ### Fixed
 
 - Inline `anaya: ignore <RULE_ID>` now suppresses only that rule; bare

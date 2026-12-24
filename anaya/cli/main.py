@@ -20,7 +20,13 @@ from rich.progress import (
 )
 
 from anaya import __version__
+from anaya.catalog import BUILT_IN_CATALOG_DIR
 from anaya.config import load_settings
+from anaya.engine.catalog import (
+    ObligationCatalogError,
+    load_obligation_catalog,
+    validate_catalog_rules,
+)
 from anaya.engine.git_utils import GitDiffError, changed_files_since
 from anaya.engine.orchestrator import (
     DEFAULT_IGNORES,
@@ -39,6 +45,11 @@ from anaya.engine.rule_loader import RulePackError, load_rule_pack, validate_rul
 from anaya.llm.judge import create_openai_judge
 from anaya.reporter.audit_json import format_audit_json
 from anaya.reporter.check_run import build_check_run_payloads
+from anaya.reporter.evidence import (
+    format_evidence_json,
+    format_evidence_table,
+    build_evidence_report,
+)
 from anaya.reporter.json_report import format_json
 from anaya.reporter.pr_comment import format_pr_comment
 from anaya.reporter.sarif import format_sarif
@@ -190,8 +201,93 @@ def test_rule(
     raise typer.Exit(code=1 if summary.overall_status == "FAIL" else 0)
 
 
+@app.command("evidence")
+def evidence(
+    path: Path = typer.Argument(Path("."), help="File or directory to scan."),
+    pack: Optional[list[str]] = typer.Option(
+        None,
+        "--pack",
+        "-p",
+        help="Rule pack path or built-in id, e.g. generic/secrets-detection.",
+    ),
+    config: Optional[Path] = typer.Option(
+        None,
+        "--config",
+        "-c",
+        help="Path to anaya.yml. Auto-discovered when omitted.",
+    ),
+    no_config: bool = typer.Option(False, "--no-config", help="Ignore anaya.yml discovery."),
+    catalog: Optional[Path] = typer.Option(
+        None,
+        "--catalog",
+        help="Obligation catalog YAML. Defaults to the bundled DPDP catalog.",
+    ),
+    output_format: str = typer.Option(
+        "table",
+        "--format",
+        "-f",
+        help="Output format: table or json.",
+    ),
+    output: Optional[Path] = typer.Option(None, "--output", "-o", help="Write output to a file."),
+    no_color: bool = typer.Option(False, "--no-color", help="Disable color output."),
+    progress: bool = typer.Option(
+        True,
+        "--progress/--no-progress",
+        help="Show scan progress (default: on).",
+    ),
+) -> None:
+    """Scan a path and emit an obligation evidence report."""
+
+    config_path, repo_config, orchestrator = _load_scan_context(path, pack, config, no_config)
+    catalog_path = catalog if catalog is not None else BUILT_IN_CATALOG_DIR / "dpdp.yml"
+    try:
+        obligation_catalog = load_obligation_catalog(catalog_path)
+    except ObligationCatalogError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    for error in validate_catalog_rules(
+        obligation_catalog, {rule.id for rule in orchestrator.rules}
+    ):
+        typer.echo(error, err=True)
+
+    scan_options = {
+        "fail_on": repo_config.thresholds.fail_on,
+        "warn_on": repo_config.thresholds.warn_on,
+        "ignore": DEFAULT_IGNORES + repo_config.ignore.paths,
+        "ignored_rules": repo_config.ignore.rules,
+        "languages": repo_config.languages,
+        "config_path": str(config_path) if config_path else None,
+    }
+    if progress:
+        summary = _scan_with_progress(
+            orchestrator,
+            [path],
+            scan_options,
+            force_terminal=not sys.stderr.isatty(),
+            no_color=no_color,
+        )
+    else:
+        summary = orchestrator.scan_paths([path], **scan_options)
+    report = build_evidence_report(
+        summary,
+        obligation_catalog,
+        {rule.id for rule in orchestrator.rules},
+    )
+    normalized = output_format.lower()
+    if normalized == "table":
+        rendered = format_evidence_table(report)
+    elif normalized == "json":
+        rendered = format_evidence_json(report)
+    else:
+        raise typer.BadParameter("format must be one of: table, json")
+    _write_or_echo(rendered, output)
+
+    raise typer.Exit(code=1 if report.total_signals > 0 else 0)
+
+
 @app.command("init")
-def init_config(path: Path = typer.Option(Path("anaya.yml"), "--path", help="Config path.")) -> None:
+def init_config(
+    path: Path = typer.Option(Path("anaya.yml"), "--path", help="Config path."),
+) -> None:
     """Create a starter anaya.yml file."""
 
     if path.exists():
@@ -339,11 +435,7 @@ def _scan_with_progress(
                     console.print(f"Scan finished ({completed} files).", markup=False)
 
                 now = monotonic()
-                if (
-                    phase == "scanning"
-                    and completed > 0
-                    and now - last_status_line >= 5
-                ):
+                if phase == "scanning" and completed > 0 and now - last_status_line >= 5:
                     console.print(f"Scanning files ({completed}/{total})", markup=False)
                     last_status_line = now
                 if phase == "complete" or now - last_refresh >= 0.5:
@@ -358,8 +450,7 @@ def _scan_with_progress(
             )
         else:
             console.print(
-                "Scan interrupted after "
-                f"{scan_state['completed']}/{scan_state['total']} files.",
+                f"Scan interrupted after {scan_state['completed']}/{scan_state['total']} files.",
                 style="yellow",
                 highlight=False,
             )
@@ -393,7 +484,9 @@ def _render(summary, output_format: str) -> str:
         return json.dumps(build_check_run_payloads(summary), indent=2, ensure_ascii=False)
     if normalized == "pr-comment":
         return format_pr_comment(summary)
-    raise typer.BadParameter("format must be one of: table, json, sarif, audit-json, check-run, pr-comment")
+    raise typer.BadParameter(
+        "format must be one of: table, json, sarif, audit-json, check-run, pr-comment"
+    )
 
 
 if __name__ == "__main__":

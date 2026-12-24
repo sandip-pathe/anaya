@@ -21,12 +21,16 @@ rules:
     patterns:
       - regex: 'print\s*\([^)]*(?:aadhaar|aadhar|pan_number|pan_card|pan_no)[^)]*\)'
         description: "Matches print statements containing Aadhaar or PAN fields."
+        exclude_patterns: ["masked", "redacted", "hashed", "tokenized", "truncated", "last4"]
       - regex: 'log(?:ger)?\.(?:info|debug|warning|error)\s*\([^)]*(?:aadhaar|aadhar|pan_number|pan_card|pan_no)[^)]*\)'
         description: "Matches logger calls containing Aadhaar or PAN fields."
+        exclude_patterns: ["masked", "redacted", "hashed", "tokenized", "truncated", "last4"]
       - regex: 'f["''].*\{.*(?:aadhaar|aadhar|pan_number|pan_card|pan_no).*\}.*["'']'
         description: "Matches f-strings interpolating Aadhaar or PAN fields."
+        exclude_patterns: ["masked", "redacted", "hashed", "tokenized", "truncated", "last4"]
       - regex: 'open\s*\([^)]*["'']w["''][^)]*\).*(?:aadhaar|aadhar|pan_number|pan_card)'
         description: "Matches writes of Aadhaar or PAN fields to files."
+        exclude_patterns: ["masked", "redacted", "hashed", "tokenized", "truncated", "last4"]
     message: "Sensitive identifier-like field appears in logs, output, or file writes at line {line} (heuristic pattern signal; not a DPDP compliance determination)."
     fix_hint: "Mask or omit Aadhaar/PAN values and avoid writing them to unencrypted files."
     references:

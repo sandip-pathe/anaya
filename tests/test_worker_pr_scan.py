@@ -72,7 +72,9 @@ async def test_pull_request_scanner_fetches_files_scans_and_updates_check_run():
 
     result = await scanner.scan_pull_request(_request())
 
-    assert result.summary.total_violations == 1
+    assert result.summary.total_violations == 2
+    violation_ids = {v.rule_id for v in result.summary.results[0].violations}
+    assert violation_ids == {"ANAYA-SEC-001", "DPDP-DATA-002"}
     assert result.summary.results[0].file_path == "src/app.py"
     assert result.check_run_updates == 1
     assert result.sarif_upload_id == "sarif-upload-id"

@@ -11,6 +11,7 @@ def _load_default_packs():
     return [
         load_rule_pack(Path("anaya/packs").joinpath(*pack_id.split("/")).with_suffix(".yml"))
         for pack_id in DEFAULT_PACKS
+        if pack_id.startswith("generic/")
     ]
 
 
