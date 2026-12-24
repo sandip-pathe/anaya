@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f8f4">
+  <meta name="description" content="Anaya is a local-first, open-source CLI that scans Python and JS/TS code against versioned YAML policy packs, with DPDP-focused rules for Indian fintech.">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+  <title>Anaya — DPDP compliance at the code layer</title>
+  <style>
+    :root{--paper:#f8f8f4;--ink:#202a24;--muted:#59675e;--green:#174f3d;--line:#deded3;--card:#fffefa;--mono:'DM Mono',monospace;--sans:'Inter',Arial,sans-serif;--serif:'Fraunces',Georgia,serif}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:20px}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 var(--sans);letter-spacing:-.01em}
+    a{color:inherit}
+    :focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:5px}
+    .wrap{width:min(880px,calc(100% - 36px));margin-inline:auto}
+
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:-.05em}
+    .logo img{width:28px;height:28px;border-radius:6px}
+    .logo small{font:10px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:400}
+    nav{display:flex;align-items:center;gap:16px;font:11px var(--mono);text-transform:uppercase;letter-spacing:.04em}
+    nav a{color:var(--muted);text-decoration:none;padding:6px 0}
+    nav a:hover{color:var(--green)}
+    .star-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid #d3d8cb;border-radius:999px;background:var(--card);color:var(--ink);font:600 12px var(--sans);text-decoration:none;white-space:nowrap}
+    .star-btn:hover{border-color:var(--green);color:var(--green)}
+    .star-btn .sep{color:#b5bdb2;font-weight:400}
+    .star-btn svg{width:14px;height:14px;fill:#b7791f;flex:none}
+    .star-btn span:last-child{font:500 12px var(--mono)}
+
+    main{padding:56px 0 40px}
+    section + section{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+
+    .hero{text-align:center}
+    .kicker{font:11px var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--green);margin:0 0 14px}
+    h1{font:clamp(38px,6.4vw,62px)/1.02 var(--serif);font-weight:500;letter-spacing:-.05em;margin:0 auto 20px;max-width:760px}
+    h1 em{color:var(--green);font-style:normal}
+    .lead{font-size:18px;line-height:1.6;max-width:620px;margin:0 auto;color:#66736a}
+    .lead strong{color:var(--ink);font-weight:600}
+    h2{font:clamp(24px,3.2vw,32px)/1.1 var(--serif);font-weight:500;letter-spacing:-.035em;margin:0 0 14px}
+
+    .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:28px 0 0}
+    .pill{display:inline-flex;align-items:center;gap:10px;background:#202720;color:#f4f3e8;border-radius:999px;padding:5px 5px 5px 16px;font:13px var(--mono)}
+    .pill code{white-space:nowrap}
+    .pill button{border:1px solid #ffffff35;background:#ffffff12;color:#fff;border-radius:999px;padding:8px 14px;min-height:38px;font:11px var(--mono);cursor:pointer}
+    .pill button:hover{background:#ffffff24}
+    .gh{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #d3d8cb;border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+    .gh:hover{border-color:var(--green);color:var(--green)}
+
+    .deadline{margin:18px auto 0;font-size:13px;color:#4e5b52}
+    .deadline strong{color:var(--green)}
+
+    .term{margin:0;padding:16px 18px;background:#202720;color:#f4f3e8;border-radius:10px;font:12px/1.7 var(--mono);overflow-x:auto;white-space:pre}
+    .term .prompt{color:#b6e577}
+    .term .sev{color:#ffb6b0;font-weight:500}
+    .term-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+
+    .facts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;list-style:none;padding:0;margin:24px 0 0}
+    .facts li{border:1px solid #d8d8ce;border-radius:99px;padding:4px 9px;background:var(--card);font:10px var(--mono);color:var(--muted)}
+
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:13px}
+    th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #e7e7de;vertical-align:top}
+    th{font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:#f3f2eb}
+    tr:last-child td{border-bottom:0}
+    td:first-child{font-family:var(--mono);font-size:11px;white-space:nowrap}
+    .sev{font:10px var(--mono);color:#8a2d22}
+    .manual{color:#6b5520}
+
+    .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0;padding:0;list-style:none}
+    .layers li{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:12px;line-height:1.5;color:var(--muted)}
+    .layers b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+    .note{font-size:13px;line-height:1.6;color:var(--muted);margin:14px 0 0}
+    .note a{color:var(--green)}
+
+    .cols{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}
+    pre.yaml{margin:0;padding:14px 16px;background:#202720;color:#f4f3e8;border-radius:10px;font:11px/1.7 var(--mono);overflow-x:auto}
+    pre.yaml .c{color:#91ab96}
+    pre.yaml .k{color:#ffcf88}
+    .links{display:flex;flex-direction:column;gap:2px;margin:0}
+    .links a{display:inline-flex;align-items:center;min-height:32px;color:var(--green);font:11px var(--mono);text-transform:uppercase;text-decoration:none}
+    .links a:hover{text-decoration:underline}
+
+    footer{padding:18px 0 24px;border-top:1px solid var(--line);font-size:12px;color:#5f665c}
+    .foot-docs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+    .foot-docs b{font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-right:4px}
+    .foot-docs a{text-decoration:none;color:#4e5b52}
+    .foot-docs a:hover{text-decoration:underline;color:var(--green)}
+    .foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+    .foot-base a{text-decoration:none;margin-left:12px}
+    .foot-base a:hover{text-decoration:underline}
+
+    @media(max-width:640px){
+      nav a:not(.keep){display:none}
+      main{padding:36px 0 28px}
+      section + section{margin-top:40px;padding-top:28px}
+      .pill{width:100%;justify-content:space-between}
+      .layers{grid-template-columns:1fr}
+      .cols{grid-template-columns:1fr}
+      table{font-size:12px}
+      th,td{padding:8px}
+      .foot-docs{gap:4px 12px}
+      .foot-base{flex-direction:column}
+      .foot-base a{margin:0 12px 0 0}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="logo" href="#top"><img src="./assets/anaya-logo.png" alt="" width="28" height="28"> Anaya <small>/ OSS</small></a>
+    <nav aria-label="Page">
+      <a href="#coverage">Coverage</a>
+      <a href="#contribute">Contribute</a>
+      <a href="https://sandip-pathe.github.io/anaya/">Docs</a>
+    </nav>
+    <a class="star-btn" href="https://github.com/sandip-pathe/anaya" aria-label="GitHub — star Anaya">
+      <span>GitHub</span><span class="sep" aria-hidden="true">|</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+      <span id="star-count">—</span>
+    </a>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <p class="kicker">Open source · local-first · AGPL-3.0-or-later</p>
+      <h1>DPDP compliance at the <em>code layer.</em></h1>
+      <p class="lead">Anaya is a <strong>local-first CLI</strong> that scans Python and JS/TS code against versioned YAML policy packs and ties every finding to a rule and source line. <strong>Deterministic regex and AST run offline</strong>; LLM rules are opt-in.</p>
+
+      <div class="actions">
+        <div class="pill">
+          <code>$ pipx install anaya</code>
+          <button data-copy="pipx install anaya" aria-label="Copy install command">Copy</button>
+        </div>
+      </div>
+      <p class="deadline"><strong>13 May 2027</strong> — DPDP Rules 2025 data-fiduciary duties apply. Consent Manager provisions in force since November 2026.</p>
+
+      <ul class="facts">
+        <li>5 generic packs · 29 rules</li>
+        <li>+ experimental DPDP pack · 5 rules</li>
+        <li>Python · JS · TS</li>
+        <li>regex + AST offline</li>
+        <li>LLM opt-in</li>
+      </ul>
+    </section>
+
+    <section class="demo" aria-label="Real scan output">
+      <pre class="term"><span class="prompt">$</span> anaya scan . --no-config --pack india/dpdp-privacy --format table
+Anaya Policy Scan - 2 violation(s)
+Pack versions: india/dpdp-privacy@0.1.1
+
+<span class="sev">HIGH</span> api/kyc.py:4
+DPDP-DATA-002: Hardcoded Credentials Or Secrets
+Fix: Load credentials from environment variables or a managed secret store.
+
+<span class="sev">HIGH</span> api/kyc.py:5
+DPDP-DATA-001: Sensitive Identifiers In Logs Or Files
+Fix: Mask or omit Aadhaar/PAN values and avoid writing them to unencrypted files.</pre>
+      <p class="term-note">Trimmed from a real local scan of a sample Flask handler. The India DPDP pack is experimental.</p>
+    </section>
+
+    <section id="coverage">
+      <h2>What it checks today</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rule</th><th>Checks</th><th>Severity</th></tr></thead>
+          <tbody>
+            <tr><td>DPDP-DATA-001</td><td>Aadhaar / PAN identifiers in logs, prints, or file writes</td><td class="sev">HIGH</td></tr>
+            <tr><td>DPDP-DATA-002</td><td>Hardcoded credentials and secrets</td><td class="sev">HIGH</td></tr>
+            <tr><td>DPDP-DATA-003</td><td>Encryption disabled or TLS verification off</td><td class="manual">MEDIUM</td></tr>
+            <tr><td>DPDP-DATA-004</td><td>Unmasked PII in API responses (email, phone, card, account)</td><td class="sev">HIGH</td></tr>
+            <tr><td>DPDP-DATA-005</td><td>Hardcoded sensitive configuration</td><td class="manual">MEDIUM</td></tr>
+            <tr><td>—</td><td>Consent notices, purpose limitation, retention, grievance redressal</td><td class="manual">Manual review</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="layers">
+        <li><b>Regex</b>Text patterns for credentials, PII, and TLS. Runs offline.</li>
+        <li><b>Python AST</b>Function structure, e.g. audit-call checks. Runs offline.</li>
+        <li><b>LLM judge</b>Opt-in only (<code>llm.enabled: true</code>). Sends configured scope to OpenAI; no local-model backend.</li>
+      </ul>
+      <p class="note">Findings are code signals for review, not a compliance verdict or legal advice. Anaya is not a SAST or dependency scanner. DPDP rules map to DPDP Act 2023 sections 2(t), 2(u), 4, 6(1), 8(4), and 8(5). Roadmap: obligation catalog, evidence export, and PII dataflow — see <a href="https://sandip-pathe.github.io/anaya/#/PRD">PRD v2 ↗</a>.</p>
+    </section>
+
+    <section id="contribute">
+      <h2>Add a rule</h2>
+      <div class="cols">
+        <pre class="yaml"><span class="c"># packs/my-team/pan-logs.yml</span>
+<span class="k">pack:</span>
+  <span class="k">id:</span> my-team/pan-logs
+  <span class="k">version:</span> 1.0.0
+<span class="k">rules:</span>
+  - <span class="k">id:</span> TEAM-PAN-001
+    <span class="k">name:</span> PAN printed to logs
+    <span class="k">type:</span> pattern
+    <span class="k">severity:</span> HIGH
+    <span class="k">languages:</span> [python]
+    <span class="k">patterns:</span>
+      - <span class="k">regex:</span> 'print\s*\([^)]*pan_number[^)]*\)'
+    <span class="k">message:</span> PAN appears in a print statement at line {line}.
+    <span class="k">fix_hint:</span> Mask the PAN before logging.</pre>
+        <div>
+          <p class="note" style="margin-top:0">Policy packs are plain YAML. Each rule needs a dirty fixture, a clean fixture, and an edge case. Run pytest and Ruff before opening a pull request.</p>
+          <p class="links">
+            <a href="https://sandip-pathe.github.io/anaya/#/PACK_AUTHORING">Pack authoring guide ↗</a>
+            <a href="https://github.com/sandip-pathe/anaya/blob/main/CONTRIBUTING.md">Contributing ↗</a>
+            <a href="https://github.com/sandip-pathe/anaya/issues">Issues ↗</a>
+            <a href="https://github.com/sandip-pathe/anaya/tree/main/anaya/packs">Browse packs ↗</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div class="foot-docs">
+      <b>Docs</b>
+      <a href="https://sandip-pathe.github.io/anaya/#/QUICKSTART">Quickstart</a>
+      <a href="https://sandip-pathe.github.io/anaya/#/CLI_REFERENCE">CLI Reference</a>
+      <a href="https://sandip-pathe.github.io/anaya/#/PACKS">Packs</a>
+      <a href="https://sandip-pathe.github.io/anaya/#/PACK_AUTHORING">Pack Authoring</a>
+      <a href="https://sandip-pathe.github.io/anaya/#/OBLIGATION_CATALOG">Evidence</a>
+      <a href="https://sandip-pathe.github.io/anaya/#/DEVELOPMENT">Developer Guide</a>
+      <a href="https://sandip-pathe.github.io/anaya/">All docs ↗</a>
+    </div>
+    <div class="foot-base">
+      <span>Anaya OSS · AGPL-3.0-or-later · Not legal advice</span>
+      <span><a href="https://github.com/sandip-pathe/anaya">GitHub</a><a href="https://sandip-pathe.github.io/anaya/">Docs</a><a href="#top">Back to top ↑</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (async function loadStars() {
+      const el = document.getElementById('star-count');
+      if (!el) return;
+      try {
+        const res = await fetch('https://api.github.com/repos/sandip-pathe/anaya');
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.stargazers_count === 'number') {
+            el.textContent = data.stargazers_count >= 1000 ? (data.stargazers_count / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(data.stargazers_count);
+            return;
+          }
+        }
+      } catch {}
+      try {
+        const res = await fetch('https://img.shields.io/github/stars/sandip-pathe/anaya.json');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.value) { el.textContent = data.value; return; }
+        }
+      } catch {}
+      el.textContent = '—';
+    })();
+    document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+      const value = button.dataset.copy;
+      const initialLabel = button.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = 'Copied';
+      } catch {
+        const field = document.createElement('textarea'); field.value = value; field.style.position = 'fixed'; field.style.opacity = '0'; document.body.append(field); field.select();
+        const copied = document.execCommand('copy'); field.remove(); button.textContent = copied ? 'Copied' : 'Select and copy';
+      }
+      window.setTimeout(() => { button.textContent = initialLabel; }, 1800);
+    }));
+  </script>
+</body>
+</html>

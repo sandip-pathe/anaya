@@ -63,10 +63,7 @@ Current:
 
 - `pattern`: deterministic regex rules.
 - `ast`: structural Python rules for function-level missing-call checks.
-
-Planned:
-
-- `llm`: optional OpenAI-backed fallback rules, disabled by default and never required for OSS use.
+- `llm`: optional OpenAI-backed fallback rules, disabled by default and never required for OSS use (see [LLM Rules](LLM_RULES.md)).
 
 AST rules currently support this shape:
 
@@ -88,7 +85,7 @@ body matches any `must_contain` pattern.
 
 - Do not hardcode policy behavior in Python when YAML can express it.
 - Prefer deterministic rules before OpenAI-assisted review.
-- Every rule should have dirty, clean, and edge-case fixtures.
+- Every rule needs dirty, clean, and edge-case fixtures. PRD v2 also requires golden-corpus cases and measured precision/recall before a rule is labeled stable — see [PRD v2](PRD.md).
 - Rule IDs must be globally unique within a pack ecosystem.
 - Pack authors should include practical `fix_hint` values; developers need a next step, not just a violation.
 

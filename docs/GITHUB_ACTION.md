@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Anaya
-        run: python -m pip install -e .[dev]
+        run: python -m pip install anaya
 
       - name: Run Anaya
         run: anaya scan . --diff origin/main --format sarif -o anaya.sarif
@@ -45,3 +45,6 @@ Notes:
 - `security-events: write` is required for SARIF upload.
 - For repositories where `origin/main` is not available, replace the diff ref
   with a branch or SHA available in the workflow checkout.
+- The India DPDP pack is experimental and opt-in. Add
+  `--pack india/dpdp-privacy` to the scan command to include it.
+- Findings are engineering signals for review, not a compliance verdict.

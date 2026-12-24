@@ -5,37 +5,41 @@ repository. It is meant for a developer who understands the product spec and now
 needs to understand the code well enough to run it, modify it, review it, and
 prepare it for production.
 
-It is not a deployment guide. Deployment/demo readiness starts in M10 and has
-not been implemented yet. For focused setup docs, also see:
+For focused guides, also see:
 
-- `docs/GITHUB_APP.md`
-- `docs/GITHUB_ACTION.md`
-- `docs/PACK_AUTHORING.md`
-- `docs/LLM_RULES.md`
-- `docs/MANUAL_CHECKS.md`
-- `docs/PRD.md`
+- [Developer Guide](DEVELOPMENT.md)
+- [GitHub Actions](GITHUB_ACTION.md)
+- [Policy Pack Authoring](PACK_AUTHORING.md)
+- [Obligation Catalog and Evidence](OBLIGATION_CATALOG.md)
+- [LLM Rules](LLM_RULES.md)
+- [PRD v2](PRD.md)
 
 ## 1. Product Shape
 
-Anaya is a policy-pack-agnostic compliance-as-code engine. The V1 product has
-two surfaces over the same engine:
+Anaya is the DPDP compliance engine for Indian engineering teams: a local-first,
+open-source CLI that maps Digital Personal Data Protection obligations to code —
+finding violations, gating merges, and producing auditor-facing evidence — with
+published, measured rule quality. See [PRD v2](PRD.md) for the current product
+direction.
 
-- OSS CLI: local developer and CI usage through `anaya scan`, similar in spirit
-  to Semgrep.
-- GitHub App: pull request scanning with Check Runs, annotations, and optional
-  SARIF upload.
+Surfaces in priority order: CLI (`anaya scan`, `anaya evidence`), CI gate
+via GitHub Actions + SARIF, evidence export, and the GitHub App (demoted until
+the CLI/evidence loop is real).
 
-The engine is intentionally not RBI-specific, not hardcoded to one regulation,
-and not AI-first. Policy behavior lives in YAML rule packs. The Python code
-implements scanner mechanics, configuration, reporting, and host integrations.
+The engine is policy-pack agnostic and deterministic-first. Policy behavior
+lives in YAML rule packs. The Python code implements scanner mechanics,
+configuration, reporting, and host integrations. Findings are engineering
+signals for a human DPO or auditor — not legal advice or a compliance verdict.
 
 Current implementation state:
 
-- Engine, CLI, reporters, generic packs, Python AST scanning, GitHub App
-  foundation, in-process PR scan worker, and optional OpenAI judge are present.
-- Redis/Celery, Docker, deployment docs, live ngrok verification, live SARIF
-  upload verification, JavaScript AST scanning, and hosted retry hardening are
-  not implemented yet.
+- Engine, CLI, reporters, generic packs (29 rules) and the experimental India
+  DPDP pack (5 rules), Python AST scanning, GitHub App foundation, in-process
+  PR scan worker, and optional OpenAI judge are present.
+- Obligation catalog v0 (`anaya/catalog/dpdp.yml`, `anaya/engine/catalog.py`)
+  and the `anaya evidence` report (`anaya/reporter/evidence.py`) are present.
+- Docker and Railway/Azure deployment configs exist; Redis/Celery queueing,
+  retry hardening, and JavaScript AST scanning are not implemented yet.
 - OpenAI is the only LLM provider supported. There is no Gemini integration.
 
 ## 2. Repository Map
@@ -50,15 +54,17 @@ Important paths:
 | `anaya/engine/orchestrator.py` | File collection, rule selection, scanner routing, summary building. |
 | `anaya/engine/scanners/pattern.py` | Regex scanner and language detection by extension. |
 | `anaya/engine/scanners/ast_scanner.py` | Python function-level AST scanner. |
+| `anaya/engine/catalog.py` | Obligation catalog schema, validation, and loading. |
 | `anaya/packs/generic/*.yml` | Bundled OSS rule packs. |
-| `anaya/cli/main.py` | Typer CLI commands and scan context loading. |
-| `anaya/reporter/*.py` | Table, JSON, SARIF, audit JSON, Check Run, and PR comment output. |
+| `anaya/catalog/dpdp.yml` | Bundled DPDP obligation catalog. |
+| `anaya/cli/main.py` | Typer CLI commands (`scan`, `test-rule`, `evidence`, `init`, `validate-pack`, `packs list`) and scan context loading. |
+| `anaya/reporter/*.py` | Table, JSON, SARIF, audit JSON, Check Run, PR comment, and evidence output. |
 | `anaya/api/*.py` | FastAPI app, webhook handling, GitHub auth/client, HMAC security. |
 | `anaya/worker/pr_scan.py` | In-process PR scanner used by the GitHub App route. |
 | `anaya/worker/tasks.py` | Dispatcher interface and in-process background dispatcher. |
 | `anaya/llm/*.py` | Optional OpenAI judge and prompt/schema construction. |
 | `tests/` | Unit and integration-style tests with mocked external systems. |
-| `docs/` | Setup, authoring, manual checks, implementation plan, and this guide. |
+| `docs/` | Docsify docs site, PRD, guides, runbooks, and this guide. |
 
 ## 3. High-Level Architecture
 
@@ -608,7 +614,7 @@ Current full gate at the time this guide was written:
 Add a new deterministic pack:
 
 1. Create a YAML file under `anaya/packs/<namespace>/` or in an external repo.
-2. Follow `docs/PACK_AUTHORING.md`.
+2. Follow [Policy Pack Authoring](PACK_AUTHORING.md).
 3. Run `anaya validate-pack PATH`.
 4. Add dirty and clean fixtures.
 5. Add exact expected rule IDs to fixture tests when bundled.
@@ -672,7 +678,10 @@ Security items still needing production work:
 
 ## 19. Current Limitations And Next Work
 
-Stop point: M9 is complete. M10 deployment/demo readiness has not started.
+Per PRD v2, the next work is the P0 truth cleanup, P1 DPDP obligation catalog +
+evidence export, P2 semantic engine (tree-sitter, PII dataflow, golden corpus),
+P3 CI gate + adoption, and P4 paid surface. See [PRD v2](PRD.md) for exit
+criteria and kill criteria.
 
 Pre-deployment hardening still worth doing:
 
@@ -682,15 +691,7 @@ Pre-deployment hardening still worth doing:
 4. Rich table rendering while preserving no-color behavior.
 5. JavaScript/TypeScript AST scanner.
 6. TypeScript fixture matrix.
-7. False-positive review on `fintech-demo`.
-
-Deployment/demo tasks that should wait for M10:
-
-1. Dockerfile and Docker Compose.
-2. Local ngrok GitHub App test.
-3. Live GitHub Code Scanning SARIF upload check.
-4. Production environment docs.
-5. Demo walkthrough and screenshots/transcripts.
+7. False-positive review on real fintech repositories.
 
 ## 20. Practical Mental Model
 

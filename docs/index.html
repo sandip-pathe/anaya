@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anaya Docs — DPDP compliance at the code layer</title>
+  <meta name="description" content="Anaya documentation: DPDP compliance at the code layer.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+  <style>
+    :root{--theme-color:#174f3d;--base-color:#202a24}
+    body{font-family:Inter,Arial,sans-serif}
+    .sidebar{background:#f8f8f4;border-right:1px solid #deded3}
+    .sidebar .app-name-link{font-weight:700;letter-spacing:-.04em}
+    .sidebar ul li a{color:#202a24}
+    .sidebar ul li a.active{color:#174f3d;font-weight:600}
+    .markdown-section{max-width:880px;font-size:15px;line-height:1.68}
+    .markdown-section h1,.markdown-section h2{font-family:Georgia,serif;font-weight:500;letter-spacing:-.03em}
+    .markdown-section code{font-family:'DM Mono',monospace;background:#f1efe5}
+    .markdown-section pre{background:#202720;border-radius:10px}
+    .markdown-section pre>code{background:#202720;color:#f4f3e8}
+    .markdown-section table{display:table;width:100%}
+    .edit-link{font-size:12px;margin-top:28px;padding-top:14px;border-top:1px solid #deded3}
+    .edit-link a{color:#174f3d;text-decoration:none}
+    .search input{background:#fff;border:1px solid #d3d8cb}
+    .sidebar-toggle{background:#f8f8f4}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    window.$docsify = {
+      name: 'Anaya Docs',
+      repo: 'sandip-pathe/anaya',
+      loadSidebar: true,
+      loadNavbar: true,
+      subMaxLevel: 2,
+      maxLevel: 4,
+      search: { maxAge: 86400000, paths: 'auto', placeholder: 'Search docs…' },
+      copyCode: { buttonText: 'Copy' },
+      themeColor: '#174f3d',
+      plugins: [
+        function (hook, vm) {
+          hook.afterEach(function (html, next) {
+            var file = vm.route.file || 'README.md';
+            var url = 'https://github.com/sandip-pathe/anaya/blob/main/docs/' + file;
+            next(html + '<p class="edit-link"><a href="' + url + '" target="_blank" rel="noopener">View source on GitHub ↗</a></p>');
+          });
+        }
+      ]
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/copy-code.min.js"></script>
+</body>
+</html>

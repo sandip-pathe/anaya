@@ -1,13 +1,12 @@
 # Anaya
 
-Anaya is a policy-pack-agnostic compliance-as-code engine. The V1 direction is a shared deterministic engine with two product surfaces:
+Anaya is the **DPDP compliance engine for Indian engineering teams**: a local-first, open-source CLI that maps Digital Personal Data Protection obligations to code — finding violations, gating merges, and producing auditor-facing evidence — with published, measured rule quality. See [docs/PRD.md](docs/PRD.md) for the current product direction.
 
-- CLI: local and CI usage through `anaya scan`; this is OSS, similar in spirit to Semgrep
-- GitHub App: pull request checks, annotations, and SARIF output
+- **CLI** (`anaya scan`): local and CI usage, offline deterministic scans, OSS under AGPL-3.0-or-later.
+- **Docs**: https://sandip-pathe.github.io/anaya/ — PRD, guides, architecture, release and deployment runbooks.
+- **GitHub App**: FastAPI foundation for PR checks, annotations, and optional SARIF upload (frozen until the CLI/evidence loop is real).
 
-The OSS repository is licensed under AGPL-3.0-or-later.
-
-This folder is the clean Anaya foundation. The older `rbi-compliance-scanner` folder remains a prototype/reference, mainly useful for GitHub App auth and webhook signature code.
+Findings are engineering signals for a human DPO or auditor — not legal advice or a compliance verdict.
 
 ## Current Scope
 
@@ -63,6 +62,8 @@ anaya scan PATH --format sarif -o anaya.sarif
 anaya scan PATH --format audit-json
 anaya scan PATH --format check-run
 anaya test-rule --rule ANAYA-SEC-001 --file app.py
+anaya evidence . --format table
+anaya eval --format table
 anaya init
 anaya validate-pack anaya\packs\generic\secrets-detection.yml
 anaya validate-pack anaya\packs\india\dpdp-privacy.yml
@@ -126,7 +127,7 @@ engine:
 
 ## Status
 
-This is the Phase 1/Phase 3/Phase 4/Phase 5 foundation from `ANAYA_SPEC.py`: engine models, rule loader, pattern and Python AST scanners, repository config, reporters, tested generic packs, OSS CLI, in-process GitHub App PR scanning, and optional OpenAI-backed LLM judging. Redis/Celery hosted queueing, retry hardening, JavaScript AST scanning, and deployment/demo readiness are intentionally not wired yet.
+Engine models, rule loader, pattern and Python AST scanners, repository config, reporters, tested generic packs, OSS CLI, in-process GitHub App PR scanning, and optional OpenAI-backed LLM judging are present. The GitHub App is demoted in PRD v2 until the CLI and evidence loop are real; Redis/Celery hosted queueing, retry hardening, and JavaScript AST scanning are not wired yet. Current priorities are the DPDP obligation catalog, evidence export, PII dataflow analysis, and measured rule quality — see [docs/PRD.md](docs/PRD.md).
 
 ## Development
 
@@ -139,12 +140,18 @@ python -m ruff check .
 
 The same commands are wrapped in the repository `Makefile` for contributors who have `make` installed.
 
-For human product checks after automated tests pass, see `docs/MANUAL_CHECKS.md`.
-For the full engineering handoff, see `docs/TECHNICAL_ARCHITECTURE.md`.
-For GitHub Actions SARIF upload, see `docs/GITHUB_ACTION.md`.
-For local GitHub App API setup, see `docs/GITHUB_APP.md`.
-For optional OpenAI-backed rules, see `docs/LLM_RULES.md`.
-For PyPI releases, see `docs/PYPI_RELEASE.md`.
-For Azure VM hosting, see `docs/AZURE_VM_DEPLOYMENT.md`.
-For Railway hosting, see `docs/RAILWAY_DEPLOYMENT.md`.
-For the public/private repository split, see `docs/REPOSITORY_STRATEGY.md`.
+## Docs
+
+Full docs are published on GitHub Pages: https://sandip-pathe.github.io/anaya/ (Docsify site in `docs/`, deployed by `.github/workflows/pages.yml`; set the repository Pages source to GitHub Actions).
+
+- [Quickstart](https://sandip-pathe.github.io/anaya/#/QUICKSTART)
+- [CLI Reference](https://sandip-pathe.github.io/anaya/#/CLI_REFERENCE)
+- [Bundled Packs](https://sandip-pathe.github.io/anaya/#/PACKS)
+- [PRD v2](https://sandip-pathe.github.io/anaya/#/PRD)
+- [Technical Architecture](https://sandip-pathe.github.io/anaya/#/TECHNICAL_ARCHITECTURE)
+- [Developer Guide](https://sandip-pathe.github.io/anaya/#/DEVELOPMENT)
+- [Policy Pack Authoring](https://sandip-pathe.github.io/anaya/#/PACK_AUTHORING)
+- [Obligation Catalog and Evidence](https://sandip-pathe.github.io/anaya/#/OBLIGATION_CATALOG)
+- [LLM Rules](https://sandip-pathe.github.io/anaya/#/LLM_RULES)
+- [GitHub Actions](https://sandip-pathe.github.io/anaya/#/GITHUB_ACTION)
+- [PyPI Release](https://sandip-pathe.github.io/anaya/#/PYPI_RELEASE)
