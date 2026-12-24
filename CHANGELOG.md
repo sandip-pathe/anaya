@@ -19,6 +19,12 @@ The format follows Keep a Changelog, and this project uses semantic versioning o
   signals, not compliance determinations. Exits non-zero when any control
   has signals.
 - The India DPDP pack is now part of the default pack set.
+- Golden corpus and rule-quality evaluation: a hand-labeled Python corpus
+  (`evals/corpus`, 26 cases covering 15 rules across the secrets, PII, and
+  DPDP packs) and an `anaya eval` command that reports per-rule line-level
+  precision and recall with every mismatch listed. The baseline report is
+  published at `evals/QUALITY_REPORT.md` (micro precision 0.96, recall 1.00,
+  19 rules not yet covered and named as such).
 
 ### Fixed
 

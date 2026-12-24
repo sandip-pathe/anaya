@@ -1,0 +1,85 @@
+name: python-v1
+description: >
+  Hand-labeled Python golden corpus for the secrets, PII, and DPDP packs.
+  Expectations are complete per file: every rule that a competent reviewer
+  endorses on a line is listed. Known false positives are deliberately left
+  out of expectations so they are measured, not hidden.
+cases:
+  - file: python/anaya-sec-001/positive.py
+    expect:
+      ANAYA-SEC-001: [1, 2, 4]
+      DPDP-DATA-002: [1, 2, 4]
+  - file: python/anaya-sec-001/negative.py
+    expect: {}
+  - file: python/anaya-sec-002/positive.py
+    expect:
+      ANAYA-SEC-002: [1, 2, 3]
+      DPDP-DATA-002: [1, 2, 3]
+  - file: python/anaya-sec-002/negative.py
+    expect: {}
+  - file: python/anaya-sec-003/positive.py
+    expect:
+      ANAYA-SEC-003: [1, 2]
+      DPDP-DATA-002: [2]
+  - file: python/anaya-sec-003/negative.py
+    expect: {}
+  - file: python/anaya-sec-004/positive.py
+    expect:
+      ANAYA-SEC-004: [1, 2]
+  - file: python/anaya-sec-004/negative.py
+    expect: {}
+  - file: python/anaya-sec-005/positive.py
+    expect:
+      ANAYA-SEC-005: [1, 2]
+      DPDP-DATA-002: [1]
+  - file: python/anaya-sec-005/negative.py
+    expect: {}
+  - file: python/anaya-sec-006/positive.py
+    expect:
+      ANAYA-SEC-006: [1, 2]
+  - file: python/anaya-sec-006/negative.py
+    expect: {}
+  - file: python/anaya-pii-001/positive.py
+    expect:
+      ANAYA-PII-001: [4, 5, 6]
+      ANAYA-PII-003: [6]
+  - file: python/anaya-pii-001/negative.py
+    expect: {}
+  - file: python/anaya-pii-002/positive.py
+    expect:
+      ANAYA-PII-002: [5, 9]
+      DPDP-DATA-004: [9]
+  - file: python/anaya-pii-002/negative.py
+    expect: {}
+  - file: python/anaya-pii-003/positive.py
+    expect:
+      ANAYA-PII-001: [13]
+      ANAYA-PII-003: [5, 9, 13]
+      ANAYA-PII-005: [5]
+      DPDP-DATA-001: [5]
+  - file: python/anaya-pii-003/negative.py
+    expect: {}
+  - file: python/anaya-pii-004/positive.py
+    expect:
+      ANAYA-PII-004: [1, 2, 3]
+  - file: python/anaya-pii-004/negative.py
+    expect: {}
+  - file: python/anaya-pii-005/positive.py
+    expect:
+      ANAYA-PII-005: [1, 2]
+      DPDP-DATA-001: [2]
+  - file: python/anaya-pii-005/negative.py
+    expect: {}
+  - file: python/dpdp-data-001/positive.py
+    expect:
+      ANAYA-PII-001: [4, 5]
+      DPDP-DATA-001: [4, 5, 6]
+  - file: python/dpdp-data-001/negative.py
+    expect: {}
+  - file: python/dpdp-data-002/positive.py
+    expect:
+      ANAYA-SEC-002: [2]
+      DPDP-DATA-002: [1, 2]
+      DPDP-DATA-003: [2]
+  - file: python/dpdp-data-002/negative.py
+    expect: {}

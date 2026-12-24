@@ -42,6 +42,9 @@ from anaya.engine.repo_config import (
     load_repository_config,
 )
 from anaya.engine.rule_loader import RulePackError, load_rule_pack, validate_rule_pack
+from anaya.evals.corpus import CorpusError, load_golden_corpus
+from anaya.evals.report import render_eval_json, render_eval_markdown, render_eval_table
+from anaya.evals.runner import run_evaluation
 from anaya.llm.judge import create_openai_judge
 from anaya.reporter.audit_json import format_audit_json
 from anaya.reporter.check_run import build_check_run_payloads
@@ -282,6 +285,55 @@ def evidence(
     _write_or_echo(rendered, output)
 
     raise typer.Exit(code=1 if report.total_signals > 0 else 0)
+
+
+@app.command("eval")
+def eval_rule_quality(
+    corpus_path: Path = typer.Argument(
+        Path("evals/corpus"),
+        help="Golden corpus directory containing manifest.yml.",
+    ),
+    pack: Optional[list[str]] = typer.Option(
+        None,
+        "--pack",
+        "-p",
+        help="Rule pack path or built-in id. Defaults to the built-in pack set.",
+    ),
+    output_format: str = typer.Option(
+        "table",
+        "--format",
+        "-f",
+        help="Output format: table, json, or markdown.",
+    ),
+    output: Optional[Path] = typer.Option(None, "--output", "-o", help="Write output to a file."),
+) -> None:
+    """Measure per-rule precision and recall against the golden corpus."""
+
+    try:
+        pack_ids = tuple(pack) if pack else DEFAULT_PACKS
+        pack_paths = [resolve_pack_identifier(item) for item in pack_ids]
+        orchestrator = ScanOrchestrator.from_pack_paths(pack_paths)
+    except (FileNotFoundError, RulePackError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+    known_rule_ids = {rule.id for rule in orchestrator.rules}
+    try:
+        corpus = load_golden_corpus(corpus_path, known_rule_ids)
+    except CorpusError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+    result = run_evaluation(corpus, orchestrator, known_rule_ids)
+    corpus_id = corpus.name
+    normalized = output_format.lower()
+    if normalized == "table":
+        rendered = render_eval_table(result, corpus_id)
+    elif normalized == "json":
+        rendered = render_eval_json(result)
+    elif normalized == "markdown":
+        rendered = render_eval_markdown(result, corpus_id)
+    else:
+        raise typer.BadParameter("format must be one of: table, json, markdown")
+    _write_or_echo(rendered, output)
 
 
 @app.command("init")
