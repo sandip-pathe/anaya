@@ -232,7 +232,7 @@ it runs one rule against one file through the same engine path as `scan`.
 ## Docs workflow
 
 Docs are Markdown files in `docs/` rendered by Docsify at
-https://sandip-pathe.github.io/anaya/ (deployed by `.github/workflows/pages.yml`).
+https://sandip-pathe.github.io/anaya/docs/ (deployed with the landing page by `.github/workflows/pages.yml`).
 When you add a doc:
 
 1. Put it in `docs/` with relative links to sibling pages (not `docs/...`).

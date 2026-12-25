@@ -3,7 +3,8 @@
 Anaya is the **DPDP compliance engine for Indian engineering teams**: a local-first, open-source CLI that maps Digital Personal Data Protection obligations to code — finding violations, gating merges, and producing auditor-facing evidence — with published, measured rule quality. See [docs/PRD.md](docs/PRD.md) for the current product direction.
 
 - **CLI** (`anaya scan`): local and CI usage, offline deterministic scans, OSS under AGPL-3.0-or-later.
-- **Docs**: https://sandip-pathe.github.io/anaya/ — PRD, guides, architecture, release and deployment runbooks.
+- **Landing page**: https://sandip-pathe.github.io/anaya/
+- **Docs**: https://sandip-pathe.github.io/anaya/docs/ — PRD, guides, architecture, release and deployment runbooks.
 - **GitHub App**: FastAPI foundation for PR checks, annotations, and optional SARIF upload (frozen until the CLI/evidence loop is real).
 
 Findings are engineering signals for a human DPO or auditor — not legal advice or a compliance verdict.
@@ -142,16 +143,16 @@ The same commands are wrapped in the repository `Makefile` for contributors who 
 
 ## Docs
 
-Full docs are published on GitHub Pages: https://sandip-pathe.github.io/anaya/ (Docsify site in `docs/`, deployed by `.github/workflows/pages.yml`; set the repository Pages source to GitHub Actions).
+Full docs are published on GitHub Pages: https://sandip-pathe.github.io/anaya/docs/ (Docsify site in `docs/`, deployed with the landing page by `.github/workflows/pages.yml`; repository Pages source is GitHub Actions).
 
-- [Quickstart](https://sandip-pathe.github.io/anaya/#/QUICKSTART)
-- [CLI Reference](https://sandip-pathe.github.io/anaya/#/CLI_REFERENCE)
-- [Bundled Packs](https://sandip-pathe.github.io/anaya/#/PACKS)
-- [PRD v2](https://sandip-pathe.github.io/anaya/#/PRD)
-- [Technical Architecture](https://sandip-pathe.github.io/anaya/#/TECHNICAL_ARCHITECTURE)
-- [Developer Guide](https://sandip-pathe.github.io/anaya/#/DEVELOPMENT)
-- [Policy Pack Authoring](https://sandip-pathe.github.io/anaya/#/PACK_AUTHORING)
-- [Obligation Catalog and Evidence](https://sandip-pathe.github.io/anaya/#/OBLIGATION_CATALOG)
-- [LLM Rules](https://sandip-pathe.github.io/anaya/#/LLM_RULES)
-- [GitHub Actions](https://sandip-pathe.github.io/anaya/#/GITHUB_ACTION)
-- [PyPI Release](https://sandip-pathe.github.io/anaya/#/PYPI_RELEASE)
+- [Quickstart](https://sandip-pathe.github.io/anaya/docs/#/QUICKSTART)
+- [CLI Reference](https://sandip-pathe.github.io/anaya/docs/#/CLI_REFERENCE)
+- [Bundled Packs](https://sandip-pathe.github.io/anaya/docs/#/PACKS)
+- [PRD v2](https://sandip-pathe.github.io/anaya/docs/#/PRD)
+- [Technical Architecture](https://sandip-pathe.github.io/anaya/docs/#/TECHNICAL_ARCHITECTURE)
+- [Developer Guide](https://sandip-pathe.github.io/anaya/docs/#/DEVELOPMENT)
+- [Policy Pack Authoring](https://sandip-pathe.github.io/anaya/docs/#/PACK_AUTHORING)
+- [Obligation Catalog and Evidence](https://sandip-pathe.github.io/anaya/docs/#/OBLIGATION_CATALOG)
+- [LLM Rules](https://sandip-pathe.github.io/anaya/docs/#/LLM_RULES)
+- [GitHub Actions](https://sandip-pathe.github.io/anaya/docs/#/GITHUB_ACTION)
+- [PyPI Release](https://sandip-pathe.github.io/anaya/docs/#/PYPI_RELEASE)

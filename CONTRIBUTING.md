@@ -4,7 +4,7 @@ Thanks for helping make Anaya useful and trustworthy.
 
 ## Setup
 
-Full developer docs: https://sandip-pathe.github.io/anaya/#/DEVELOPMENT
+Full developer docs: https://sandip-pathe.github.io/anaya/docs/#/DEVELOPMENT
 
 ```bash
 python -m venv .venv
@@ -37,7 +37,7 @@ For every rule, include:
 - one clean fixture that should pass
 - one edge case, such as suppression or placeholder values
 
-See [docs/PACK_AUTHORING.md](docs/PACK_AUTHORING.md) or the published [Policy Pack Authoring](https://sandip-pathe.github.io/anaya/#/PACK_AUTHORING) page. Obligation catalog changes follow [Obligation Catalog and Evidence](docs/OBLIGATION_CATALOG.md).
+See [docs/PACK_AUTHORING.md](docs/PACK_AUTHORING.md) or the published [Policy Pack Authoring](https://sandip-pathe.github.io/anaya/docs/#/PACK_AUTHORING) page. Obligation catalog changes follow [Obligation Catalog and Evidence](docs/OBLIGATION_CATALOG.md).
 
 ## Security
 

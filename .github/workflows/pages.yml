@@ -1,9 +1,15 @@
-name: Docs
+name: Pages
 
 on:
   push:
     branches: [main]
     paths:
+      - "index.html"
+      - "assets/**"
+      - "favicon*"
+      - "apple-touch-icon.png"
+      - "android-chrome-*.png"
+      - "site.webmanifest"
       - "docs/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -30,10 +36,19 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload docs
+      - name: Build site
+        shell: bash
+        run: |
+          mkdir -p _site/docs
+          cp index.html _site/
+          cp -r assets _site/
+          cp favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png android-chrome-192x192.png android-chrome-512x512.png site.webmanifest _site/
+          cp -r docs/. _site/docs/
+
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment

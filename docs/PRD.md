@@ -1,7 +1,7 @@
 # Anaya PRD v2 — Privacy compliance at the code layer
 
 Status: Active · Date: 2026-12-24 · Supersedes: docs/IMPLEMENTATION_PLAN.md (deleted)
-Published docs: https://sandip-pathe.github.io/anaya/#/PRD
+Published docs: https://sandip-pathe.github.io/anaya/docs/#/PRD
 
 This PRD replaces the v1 implementation plan. It is written after three honest inputs:
 

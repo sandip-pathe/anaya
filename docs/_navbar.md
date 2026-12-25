@@ -1,4 +1,5 @@
 * [Home](README.md)
+* [Landing](https://sandip-pathe.github.io/anaya/)
 * [GitHub](https://github.com/sandip-pathe/anaya)
 * [PyPI](https://pypi.org/project/anaya/)
 * [Issues](https://github.com/sandip-pathe/anaya/issues)
